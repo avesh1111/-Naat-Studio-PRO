@@ -686,8 +686,14 @@ async function renderFileEcho(){
   id('fileEchoStatus').textContent='Loading file and applying Naat Studio PRO effects locally…';
   const raw=await file.arrayBuffer();
   decodeCtx=new (window.AudioContext||window.webkitAudioContext)();
-  const sourceBuffer=await decodeCtx.decodeAudioData(raw);
-  const sr=sourceBuffer.sampleRate, channels=2; // always render stereo so the L/R ping-pong pans are preserved
+  let sourceBuffer=await decodeCtx.decodeAudioData(raw);
+  const selectedMode=id('mode').value;
+  if(selectedMode==='REVERSE'){
+   const reversed=decodeCtx.createBuffer(sourceBuffer.numberOfChannels,sourceBuffer.length,sourceBuffer.sampleRate);
+   for(let c=0;c<sourceBuffer.numberOfChannels;c++){const srcData=sourceBuffer.getChannelData(c),dst=reversed.getChannelData(c);for(let i=0,j=srcData.length-1;i<srcData.length;i++,j--)dst[i]=srcData[j];}
+   sourceBuffer=reversed;
+  }
+  const sr=sourceBuffer.sampleRate, channels=2; // stereo render keeps L/R ping-pong separation
   const delayMs=Math.max(20,Math.min(3200,+id('time').value||380));
   const secondMs=Math.max(40,Math.min(3200,+id('secondTime').value||620));
   const feedback=Math.max(0,Math.min(.88,(+id('fb').value||0)/100*.88));
@@ -720,10 +726,21 @@ async function renderFileEcho(){
   comp.connect(delayA);comp.connect(delayB);delayA.connect(tapA);tapA.connect(panA);panA.connect(offline.destination);delayB.connect(tapB);tapB.connect(panB);panB.connect(offline.destination);
   const fbA=offline.createGain(),fbB=offline.createGain();
   fbA.gain.value=feedback;fbB.gain.value=feedback;
+  // Mode-specific feedback tone and modulation (rendered offline, deterministic audio).
+  if(['ANALOG','TAPE','WARM'].includes(selectedMode)){
+   const toneA=offline.createBiquadFilter(),toneB=offline.createBiquadFilter();toneA.type=toneB.type='lowpass';
+   toneA.frequency.value=selectedMode==='WARM'?4200:selectedMode==='TAPE'?5200:6800;toneB.frequency.value=toneA.frequency.value;
+   delayA.connect(toneA);toneA.connect(fbA);delayB.connect(toneB);toneB.connect(fbB);
+  }
+  if(['MOD','WARP'].includes(selectedMode)){
+   const lfo=offline.createOscillator(),depth=offline.createGain();lfo.frequency.value=selectedMode==='WARP'?3.7:0.55;depth.gain.value=selectedMode==='WARP'?.012:.004;
+   lfo.connect(depth);depth.connect(delayA.delayTime);depth.connect(delayB.delayTime);lfo.start(0);lfo.stop(Math.max(1,sourceBuffer.duration+6));
+  }
+  if(selectedMode==='SHIM')src.playbackRate.value=1.5;
   if(advanced.pingPong){delayA.connect(fbA);fbA.connect(delayB);delayB.connect(fbB);fbB.connect(delayA);}
   else {delayA.connect(fbA);fbA.connect(delayA);delayB.connect(fbB);fbB.connect(delayB);}
   // Lightweight room tail using three short, damped reflections.
-  const rvMix=Math.max(0,Math.min(.7,+id('rvMix').value/100)),rvSize=Math.max(0,Math.min(1,+id('rvSize').value/100));
+  const rvMix=Math.max(0,Math.min(.7,(+id('rvMix').value/100)+(selectedMode==='+RV'?.22:0))),rvSize=Math.max(0,Math.min(1,+id('rvSize').value/100));
   if(id('hallEnabled').checked||rvMix>.01){
    const rv=offline.createGain();rv.gain.value=rvMix;
    const roomDelay=offline.createDelay(.2);roomDelay.delayTime.value=.035+rvSize*.11;
@@ -735,7 +752,7 @@ async function renderFileEcho(){
   processedWavBlob=encodeWav(rendered);
   const url=URL.createObjectURL(processedWavBlob);id('filePreview').src=url;
   id('downloadProcessed').disabled=false;
-  id('fileEchoStatus').textContent='✓ Processed locally: vocal EQ, compressor, delay/dual tap, stereo ping-pong option and room tail. Preview then SAVE PROCESSED WAV.';
+  id('fileEchoStatus').textContent='✓ Processed locally: ${selectedMode} mode, EQ, compressor, delay/dual tap, stereo ping-pong and room tail. Preview then SAVE PROCESSED WAV.';
  }catch(err){id('fileEchoStatus').textContent='File processing failed: '+(err&&err.message?err.message:'unsupported audio file');}
  finally{if(decodeCtx)try{await decodeCtx.close();}catch(e){}}
 }
