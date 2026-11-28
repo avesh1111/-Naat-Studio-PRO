@@ -147,7 +147,7 @@ body{background:#061426;color:#e7f7ff;padding-bottom:105px}main{padding:10px}hea
 #fileEchoPanel .fe-status.clipping{background:#3a2528;border-radius:12px;padding:12px;color:#ffd0ce}
 #fileEchoPanel .fe-share{margin-top:12px}
 #fileEchoPanel .fe-settings{display:block;text-align:center;color:#b5b6bc;font-size:15px;text-decoration:underline;font-weight:700;margin:22px 0 10px}
-#fileEchoPanel #filePreview{display:block;background:#202127;border-radius:12px}
+#fileEchoPanel #filePreview{display:none}
 @media(max-width:370px){#fileEchoPanel{padding:16px 12px!important}#fileEchoPanel .fe-two .btn,#fileEchoPanel .fe-wide{font-size:16px;min-height:66px}}
 </style></head><body>
 <main>
@@ -955,9 +955,7 @@ function openFxDD6(){openCategory('mobile');document.getElementById('fxPanel').s
   $('feBeforeState').textContent='Before';$('downloadProcessed').disabled=true;
   status('File loaded. Process Echo to create the effected version.');
  });
- $('feFileLabel');
- const choose=$('audioFile'),label=document.querySelector('#fileEchoPanel .fe-file-label');
- label.addEventListener('click',()=>choose.click());
+ const choose=$('audioFile');
  window.fileEchoStop=function(){audio.pause();audio.currentTime=0;status('Playback stopped.');};
  window.fileEchoToggleLoop=function(){repeat=!repeat;audio.loop=repeat;$('feLoopState').textContent=repeat?'ON':'OFF';$('feRepeat').classList.toggle('active',repeat);status(repeat?'Repeat is ON. Playback will loop continuously.':'Repeat is OFF.');};
  window.fileEchoToggleBeforeAfter=function(){
@@ -979,7 +977,7 @@ function openFxDD6(){openCategory('mobile');document.getElementById('fxPanel').s
  };
  const originalRender=window.renderFileEcho;
  if(typeof originalRender==='function'){
-  window.renderFileEcho=async function(){await originalRender();if(processedWavBlob){showAfter=true;if(processedUrl)URL.revokeObjectURL(processedUrl);processedUrl=URL.createObjectURL(processedWavBlob);$('feBeforeState').textContent='After';$('feFilename').textContent=(input.files[0]?.name||'Audio file')+' • Echo ready';const level=+( $('level')?.value||0),fb=+( $('fb')?.value||0);if(level>85||fb>80)status('Potential clipping: reduce Echo Level or Feedback, or lower source volume.',true);else status('Processed with echo. Press Play to listen, then Save Echo File.');}}
+  window.renderFileEcho=async function(){await originalRender();if(processedWavBlob){showAfter=true;if(processedUrl)URL.revokeObjectURL(processedUrl);processedUrl=URL.createObjectURL(processedWavBlob);$('feBeforeState').textContent='After';$('feFilename').textContent=(input.files[0]?.name||'Audio file')+' • Echo ready';const level=+( $('level')?.value||0),fb=+( $('fb')?.value||0);if(level>85||fb>80)status('Potential clipping: reduce Echo Level or Feedback, or lower source volume.',true);else audio.play().catch(()=>{});status('Playing with echo… Press Stop to end it, then Save Echo File.');}}
  }
 })();
 </script></body></html>
