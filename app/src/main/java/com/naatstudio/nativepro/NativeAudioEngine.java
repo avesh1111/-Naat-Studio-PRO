@@ -84,7 +84,7 @@ public final class NativeAudioEngine {
     // Advanced Digital Delay Max-style controls (persisted by the UI as preset data).
     private volatile boolean dualDelayEnabled = false, pingPongEnabled = false;
     private volatile int secondDelayMs = 620;
-    private volatile double secondDelayLevel = .35, compressorAmount = .25;
+    private volatile double secondDelayLevel = .35, compressorAmount = .25, reverbMix = .18, reverbSize = .5;
     private volatile int[] eqDb = new int[]{0,0,0,0,0};
     private float eqLow=0, eqLowMid=0, eqMid=0, eqHighMid=0, eqHigh=0, compEnvelope=0;
     private volatile String mode = "WARM";
@@ -125,10 +125,10 @@ public final class NativeAudioEngine {
     }
     void setWarp(boolean b) { warp = b; }
     void setHallEnabled(boolean enabled) { hallEnabled = enabled; }
-    synchronized void setAdvancedFx(boolean dual, int secondMs, double secondLevel, boolean pingPong, double comp, int[] eq) {
+    synchronized void setAdvancedFx(boolean dual, int secondMs, double secondLevel, boolean pingPong, double comp, int[] eq, double rvMix, double rvSize) {
         dualDelayEnabled = dual; secondDelayMs = (int)clamp(secondMs, 40, 3200);
         secondDelayLevel = clamp(secondLevel, 0, 1); pingPongEnabled = pingPong;
-        compressorAmount = clamp(comp, 0, 1);
+        compressorAmount = clamp(comp, 0, 1); reverbMix=clamp(rvMix,0,.7); reverbSize=clamp(rvSize,0,1);
         if (eq != null && eq.length == 5) for (int i=0;i<5;i++) eqDb[i]=(int)clamp(eq[i],-12,12);
     }
     void setFastLiveMode(boolean enabled) { fastLiveMode = enabled; }
@@ -726,13 +726,13 @@ public final class NativeAudioEngine {
         }
         if ("+RV".equals(m)) {
             float a = hallA[hallPosA], b = hallB[hallPosB], c = hallC[hallPosC];
-            hallA[hallPosA] = .52f * a + processed * .23f;
-            hallB[hallPosB] = .53f * b + processed * .22f;
-            hallC[hallPosC] = .57f * c + processed * .19f;
+            hallA[hallPosA] = (float)(.50 + reverbSize*.10) * a + processed * .23f;
+            hallB[hallPosB] = (float)(.51 + reverbSize*.10) * b + processed * .22f;
+            hallC[hallPosC] = (float)(.53 + reverbSize*.10) * c + processed * .19f;
             hallPosA = (hallPosA + 1) % hallA.length;
             hallPosB = (hallPosB + 1) % hallB.length;
             hallPosC = (hallPosC + 1) % hallC.length;
-            processed = processed * .7f + (a + b + c) * .3f;
+            processed = processed * (1-(float)reverbMix) + (a + b + c) * (float)reverbMix;
         }
         double fb = warp && "WARP".equals(m) ? .94 : feedback;
         delayLine[writeIndex++] = (float) Math.tanh(send + processed * fb);
@@ -747,13 +747,13 @@ public final class NativeAudioEngine {
         // +RV already has its own hall algorithm, so don't apply it twice.
         if (hallEnabled && !bypass && !"+RV".equals(m)) {
             float a = hallA[hallPosA], b = hallB[hallPosB], c = hallC[hallPosC];
-            hallA[hallPosA] = .55f * a + (float)combined * .16f;
-            hallB[hallPosB] = .56f * b + (float)combined * .14f;
-            hallC[hallPosC] = .58f * c + (float)combined * .12f;
+            hallA[hallPosA] = (float)(.50 + reverbSize*.10) * a + (float)combined * .16f;
+            hallB[hallPosB] = (float)(.51 + reverbSize*.10) * b + (float)combined * .14f;
+            hallC[hallPosC] = (float)(.53 + reverbSize*.10) * c + (float)combined * .12f;
             hallPosA = (hallPosA + 1) % hallA.length;
             hallPosB = (hallPosB + 1) % hallB.length;
             hallPosC = (hallPosC + 1) % hallC.length;
-            combined = combined * .82 + (a + b + c) * .18;
+            combined = combined * (1-(float)reverbMix) + (a + b + c) * (float)reverbMix;
         }
         return (float) Math.tanh(combined * 1.3);
     }
