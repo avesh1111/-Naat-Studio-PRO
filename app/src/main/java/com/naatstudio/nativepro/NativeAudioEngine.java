@@ -68,6 +68,7 @@ public final class NativeAudioEngine {
     private volatile boolean monitor = false;
     private volatile boolean warp = false;
     private volatile double level = .6, feedback = .25, master = .15;
+    private volatile double modulationAmount = .40, micBoostDb = 0, outputBoostDb = 0;
     private volatile double vocalVolume = .65, instrumentVolume = .55;
     private volatile boolean mehfil = false;
     private volatile boolean stageVocalOnly = false;
@@ -127,10 +128,11 @@ public final class NativeAudioEngine {
     }
     void setWarp(boolean b) { warp = b; }
     void setHallEnabled(boolean enabled) { hallEnabled = enabled; }
-    synchronized void setAdvancedFx(boolean dual, int secondMs, double secondLevel, boolean pingPong, double comp, int[] eq, double rvMix, double rvSize) {
+    synchronized void setAdvancedFx(boolean dual, int secondMs, double secondLevel, boolean pingPong, double comp, int[] eq, double rvMix, double rvSize, double modulation, double micBoost, double outputBoost) {
         dualDelayEnabled = dual; secondDelayMs = (int)clamp(secondMs, 40, 3200);
         secondDelayLevel = clamp(secondLevel, 0, 1); pingPongEnabled = pingPong;
         compressorAmount = clamp(comp, 0, 1); reverbMix=clamp(rvMix,0,.7); reverbSize=clamp(rvSize,0,1);
+        modulationAmount=clamp(modulation,0,1); micBoostDb=clamp(micBoost,0,24); outputBoostDb=clamp(outputBoost,0,12);
         if (eq != null && eq.length == 5) for (int i=0;i<5;i++) eqDb[i]=(int)clamp(eq[i],-12,12);
     }
     void setFastLiveMode(boolean enabled) { fastLiveMode = enabled; }
@@ -628,6 +630,7 @@ public final class NativeAudioEngine {
         return delayLine[idx];
     }
     private float process(float sample) {
+        sample *= (float)Math.pow(10.0, micBoostDb / 20.0);
         // Vocal-only noise processing. Channel 2 instruments are never passed to process().
         // First remove mic handling rumble (~75 Hz), then use a gentle, attack/release
         // downward expander so consonants and sustained Naat notes aren't hard-chopped.
@@ -658,9 +661,9 @@ public final class NativeAudioEngine {
         }
         float clean = vocal * expanderGain;
         // Five-band vocal EQ: low-shelf and broad peaking bands built from stable one-pole splits.
-        eqLow = onePole(eqLow, clean, 180); eqLowMid = onePole(eqLowMid, clean, 450);
-        eqMid = onePole(eqMid, clean, 1200); eqHighMid = onePole(eqHighMid, clean, 3500);
-        eqHigh = onePole(eqHigh, clean, 8000);
+        eqLow = onePole(eqLow, clean, 80); eqLowMid = onePole(eqLowMid, clean, 250);
+        eqMid = onePole(eqMid, clean, 1000); eqHighMid = onePole(eqHighMid, clean, 4000);
+        eqHigh = onePole(eqHigh, clean, 10000);
         float[] bands = {eqLow, eqLowMid-eqLow, eqMid-eqLowMid, eqHighMid-eqMid, clean-eqHighMid};
         double eqSample=clean;
         for(int b=0;b<5;b++) eqSample += bands[b]*(Math.pow(10,eqDb[b]/20.0)-1.0);
@@ -707,7 +710,7 @@ public final class NativeAudioEngine {
         } else if ("TAPE".equals(m)) {
             processed = readDelay(delayMs + 5 * Math.sin(phase * 2 * Math.PI));
         } else if ("MOD".equals(m)) {
-            processed = readDelay(delayMs + 8 * Math.sin(phase * 2 * Math.PI * 4));
+            processed = readDelay(delayMs + (20.0 * modulationAmount) * Math.sin(phase * 2 * Math.PI * 4));
         } else if ("GLT".equals(m)) {
             glitchClock += 1.0 / sampleRate;
             if (glitchClock > .12) { glitchClock = 0; glitchMs = 10 + Math.random() * 70; }
@@ -829,7 +832,7 @@ public final class NativeAudioEngine {
                         float dryInstrument = instrument * (float)instrumentVolume;
                         float combined = (float)Math.tanh((affectedVocal + dryInstrument) * .85);
                         short wave = (short)(clamp(combined, -1, 1) * 32767);
-                        short speakers = (short)(clamp(combined * master, -1, 1) * 32767);
+                        short speakers = (short)(clamp(combined * master * Math.pow(10.0, outputBoostDb / 20.0), -1, 1) * 32767);
                         pcmOut[i] = speakers; pcmOut[i + 1] = speakers;
                         chunk.putShort(wave); chunk.putShort(wave);
                         vocalPeak = Math.max(vocalPeak, Math.abs(vocal));
@@ -842,16 +845,17 @@ public final class NativeAudioEngine {
                         // Do not claim this makes Bluetooth A2DP instantaneous.
                         float affected = ((bluetoothPlayback && bluetoothDryTest) ||
                                 (!bluetoothPlayback && wiredDryTest && monitor))
-                            ? original * (stageVocalOnly ? (float)vocalVolume : 1f)
+                            ? original * (float)Math.pow(10.0, micBoostDb / 20.0) * (stageVocalOnly ? (float)vocalVolume : 1f)
                             : process(original) * (stageVocalOnly ? (float)vocalVolume : 1f);
                         short processed = (short)(clamp(affected, -1, 1) * 32767);
-                        float left = affected * (float)master, right = left;
+                        float outputGain = (float)Math.pow(10.0, outputBoostDb / 20.0);
+                        float left = affected * (float)master * outputGain, right = left;
                         boolean dryRoute = (bluetoothPlayback && bluetoothDryTest) ||
                             (!bluetoothPlayback && wiredDryTest && monitor);
                         if (pingPongEnabled && !bypass && !dryRoute) {
                             float stageScale = stageVocalOnly ? (float)vocalVolume : 1f;
-                            float dry = lastDryComponent * (float)master * stageScale;
-                            float wet = lastWetComponent * (float)master * stageScale;
+                            float dry = lastDryComponent * (float)master * outputGain * stageScale;
+                            float wet = lastWetComponent * (float)master * outputGain * stageScale;
                             double tapPhase = (phase * 1000.0 / Math.max(1, delayMs)) % 2.0;
                             left = dry * .70710678f + (tapPhase < 1.0 ? wet : 0f);
                             right = dry * .70710678f + (tapPhase >= 1.0 ? wet : 0f);
