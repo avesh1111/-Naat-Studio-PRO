@@ -1,4 +1,4 @@
-COMPILE_EXIT_CODE=1
+COMPILE_EXIT_CODE=0
 
 Welcome to Gradle 8.10.2!
 
@@ -28,45 +28,35 @@ Daemon will be stopped at the end of the build
 > Task :app:processDebugManifest
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
+> Task :app:processDebugManifestForPackage
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
-> Task :app:processDebugManifestForPackage
 > Task :app:compressDebugAssets
 > Task :app:desugarDebugFileDependencies
 > Task :app:processDebugJavaRes NO-SOURCE
 > Task :app:mergeDebugJavaResource
 > Task :app:checkDebugDuplicateClasses
+> Task :app:processDebugResources
 > Task :app:mergeExtDexDebug
+
+> Task :app:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
 > Task :app:mergeLibDexDebug
 > Task :app:mergeDebugJniLibFolders
 > Task :app:mergeDebugNativeLibs NO-SOURCE
 > Task :app:stripDebugDebugSymbols NO-SOURCE
-> Task :app:processDebugResources
+> Task :app:mergeProjectDexDebug
 > Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1795899174302.json
 
-> Task :app:compileDebugJavaWithJavac
-/home/runner/work/-Naat-Studio-PRO/-Naat-Studio-PRO/app/src/main/java/com/naatstudio/nativepro/MainActivity.java:278: error: method setAdvancedFx in class NativeAudioEngine cannot be applied to given types;
-                engine.setAdvancedFx(o.optBoolean("dual",false),o.optInt("secondMs",620),o.optDouble("secondLevel",.35),o.optBoolean("pingPong",false),o.optDouble("compressor",.25),eq,o.optDouble("reverbMix",.18),o.optDouble("reverbSize",.5));
-                      ^
-  required: boolean,int,double,boolean,double,int[],double,double,double,double,double
-  found:    boolean,int,double,boolean,double,int[],double,double
-  reason: actual and formal argument lists differ in length
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-1 error
-
-> Task :app:compileDebugJavaWithJavac FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1795899171624.json
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileDebugJavaWithJavac'.
-> Compilation failed; see the compiler error output for details.
-
-* Try:
-> Run with --info option to get more log output.
-> Run with --scan to get full insights.
-
-BUILD FAILED in 51s
-25 actionable tasks: 25 executed
+BUILD SUCCESSFUL in 49s
+32 actionable tasks: 32 executed
