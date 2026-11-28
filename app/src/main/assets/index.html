@@ -678,7 +678,6 @@ window.nativeEvent=(type,txt)=>{
  } else if(type==='loop'){id('tempo').textContent='LOOP '+txt;}
 };
 let processedWavBlob=null;function encodeWav(buffer){const channels=buffer.numberOfChannels,sr=buffer.sampleRate,frames=buffer.length,dataSize=frames*channels*2,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);const write=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};write(0,'RIFF');v.setUint32(4,36+dataSize,true);write(8,'WAVE');write(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,sr,true);v.setUint32(28,sr*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);write(36,'data');v.setUint32(40,dataSize,true);let p=44;for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){let x=Math.max(-1,Math.min(1,buffer.getChannelData(c)[i]));v.setInt16(p,x<0?x*32768:x*32767,true);p+=2;}return new Blob([ab],{type:'audio/wav'});}
-async 
 // Live file playback DD effect chain. Original MP3 plays through this graph;
 // DD controls update its AudioParams immediately while the file is playing.
 let liveFileAudioCtx=null,liveFileSource=null,liveFileDelay=null,liveFileFeedback=null,liveFileWet=null,liveFileDry=null,liveFileTone=null,liveFileOfflinePreview=false;
@@ -720,7 +719,7 @@ id('audioFile').addEventListener('change',()=>{
 });
 id('filePreview').addEventListener('play',()=>{if(liveFileAudioCtx&&liveFileAudioCtx.state==='suspended')liveFileAudioCtx.resume();updateLiveFileFx();});
 
-function renderFileEcho(){
+async function renderFileEcho(){
  const file=id('audioFile').files&&id('audioFile').files[0];
  if(!file){id('fileEchoStatus').textContent='Please choose an audio file first.';return;}
  let decodeCtx;
