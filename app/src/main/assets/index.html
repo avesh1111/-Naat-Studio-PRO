@@ -782,11 +782,11 @@ id('device').addEventListener('change',stageConnectionStatus);
   el.addEventListener('input',()=>{const target=q(el.dataset.dd6Target);if(!target)return;target.value=el.value;target.dispatchEvent(new Event('input',{bubbles:true}));syncDD6();});
  });
  const mode=q('dd6Main').querySelector('[data-dd6-mode]');
- mode.addEventListener('change',()=>{q('mode').value=mode.value;q('mode').dispatchEvent(new Event('change',{bubbles:true}));syncDD6();});
+ mode.addEventListener('change',()=>{q('mode').value=mode.value;q('mode').dispatchEvent(new Event('input',{bubbles:true}));q('mode').dispatchEvent(new Event('change',{bubbles:true}));syncDD6();});
  const dt=q('dd6Main').querySelector('[data-dd6-delaytype]');
- dt.addEventListener('change',()=>{q('dualEnabled').checked=dt.value==='dual';q('dualEnabled').dispatchEvent(new Event('change',{bubbles:true}));syncDD6();});
+ dt.addEventListener('change',()=>{q('dualEnabled').checked=dt.value==='dual';q('dualEnabled').dispatchEvent(new Event('input',{bubbles:true}));q('dualEnabled').dispatchEvent(new Event('change',{bubbles:true}));syncDD6();});
  const pp=q('dd6Main').querySelector('[data-dd6-ping]');
- pp.addEventListener('change',()=>{q('pingPong').checked=pp.checked;q('pingPong').dispatchEvent(new Event('change',{bubbles:true}));if(q('dualEnabled'))q('dualEnabled').checked=pp.checked||dt.value==='dual';syncDD6();});
+ pp.addEventListener('change',()=>{q('pingPong').checked=pp.checked;q('pingPong').dispatchEvent(new Event('input',{bubbles:true}));q('pingPong').dispatchEvent(new Event('change',{bubbles:true}));if(q('dualEnabled')){q('dualEnabled').checked=pp.checked||dt.value==='dual';q('dualEnabled').dispatchEvent(new Event('input',{bubbles:true}));}syncDD6();});
  const strip=q('dd6PresetStrip');
  if(strip){strip.innerHTML='';for(let i=0;i<5;i++){const b=document.createElement('button');b.textContent='CH'+(i+1);b.className=i===active?'active':'';b.onclick=()=>{loadChannel(i);syncDD6();};strip.appendChild(b);}}
  const oldRefresh=window.refreshKnobs;
