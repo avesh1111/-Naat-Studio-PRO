@@ -216,6 +216,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void params(double level, double feedback, int ms, String mode, int gateDb, double master, boolean bypass) {
             if (engine != null) engine.setParameters(level, feedback, ms, mode, gateDb, master, bypass);
         }
+        @JavascriptInterface public void advancedFx(String json) {
+            if (engine == null || json == null || json.length() > 2000) return;
+            try {
+                JSONObject o = new JSONObject(json);
+                JSONArray a = o.optJSONArray("eq"); int[] eq = new int[5];
+                if (a != null && a.length() == 5) for (int i=0;i<5;i++) eq[i]=a.optInt(i,0);
+                engine.setAdvancedFx(o.optBoolean("dual",false),o.optInt("secondMs",620),o.optDouble("secondLevel",.35),o.optBoolean("pingPong",false),o.optDouble("compressor",.25),eq);
+            } catch (Exception ignored) { }
+        }
         @JavascriptInterface public String microphones() { return engine == null ? "[]" : engine.microphones().toString(); }
         @JavascriptInterface public void requestBluetooth() {
             if (Build.VERSION.SDK_INT >= 31) runOnUiThread(() -> {
