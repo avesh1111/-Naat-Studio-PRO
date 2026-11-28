@@ -81,6 +81,7 @@ public final class NativeAudioEngine {
     private int wavChannels = 1;
     private volatile int delayMs = 380, gateDb = -50;
     private volatile boolean bypass = false;
+    private volatile boolean holdEnabled = false;
     private volatile boolean hallEnabled = false;
     // Advanced Digital Delay Max-style controls (persisted by the UI as preset data).
     private volatile boolean dualDelayEnabled = false, pingPongEnabled = false;
@@ -128,6 +129,7 @@ public final class NativeAudioEngine {
     }
     void setWarp(boolean b) { warp = b; }
     void setHallEnabled(boolean enabled) { hallEnabled = enabled; }
+    void setHoldEnabled(boolean enabled) { holdEnabled = enabled; emit("hold", enabled ? "DELAY HOLD ON • feedback loop frozen" : "DELAY HOLD OFF"); }
     synchronized void setAdvancedFx(boolean dual, int secondMs, double secondLevel, boolean pingPong, double comp, int[] eq, double rvMix, double rvSize, double modulation, double micBoost, double outputBoost) {
         dualDelayEnabled = dual; secondDelayMs = (int)clamp(secondMs, 40, 3200);
         secondDelayLevel = clamp(secondLevel, 0, 1); pingPongEnabled = pingPong;
@@ -676,7 +678,7 @@ public final class NativeAudioEngine {
             float gain=(float)Math.pow(over,-compressorAmount*.62);
             clean*=gain;
         }
-        float send = clean * (float)level;
+        float send = holdEnabled ? 0f : clean * (float)level;
         String m = mode;
         float delayed = readDelay(delayMs);
         if(dualDelayEnabled){
@@ -739,7 +741,7 @@ public final class NativeAudioEngine {
             hallPosC = (hallPosC + 1) % hallC.length;
             processed = processed * (1-(float)reverbMix) + (a + b + c) * (float)reverbMix;
         }
-        double fb = warp && "WARP".equals(m) ? .94 : feedback;
+        double fb = holdEnabled ? .9998 : (warp && "WARP".equals(m) ? .94 : feedback);
         delayLine[writeIndex++] = (float) Math.tanh(send + processed * fb);
         if (writeIndex == delayLine.length) writeIndex = 0;
         phase += 1.0 / sampleRate * ("TAPE".equals(m) ? .5 : 1);
@@ -926,6 +928,7 @@ public final class NativeAudioEngine {
     }
     synchronized void stop() {
         running.set(false);
+        holdEnabled = false;
         if (input != null) { try { input.stop(); } catch (Exception ignored) {} }
         if (worker != null && worker != Thread.currentThread()) {
             try { worker.join(1500); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
