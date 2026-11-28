@@ -44,12 +44,19 @@ jobs:
           open('/tmp/naat-ui.js','w',encoding='utf-8').write(match.group(1))
           PY
           node --check /tmp/naat-ui.js
-      - name: Build APK and capture compiler errors
+      - name: Build APK and capture compiler errors (retry Maven rate limits)
         id: compile
         run: |
           set +e
-          gradle --no-daemon :app:assembleDebug >/tmp/naat-gradle.log 2>&1
-          code=$?
+          code=1
+          for attempt in 1 2 3; do
+            gradle --no-daemon --max-workers=2 :app:assembleDebug >/tmp/naat-gradle.log 2>&1
+            code=$?
+            if [ "$code" -eq 0 ]; then break; fi
+            if ! grep -Eq '429|Too Many Requests' /tmp/naat-gradle.log; then break; fi
+            echo "Maven rate limit (HTTP 429), retry $attempt/3..."
+            sleep $((15 * attempt))
+          done
           tail -100 /tmp/naat-gradle.log
           echo "code=$code" >> "$GITHUB_OUTPUT"
           printf 'COMPILE_EXIT_CODE=%s\n' "$code" >/tmp/naat-build-result.txt
