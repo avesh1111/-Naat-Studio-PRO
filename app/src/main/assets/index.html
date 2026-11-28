@@ -752,7 +752,7 @@ async function renderFileEcho(){
   processedWavBlob=encodeWav(rendered);
   const url=URL.createObjectURL(processedWavBlob);id('filePreview').src=url;
   id('downloadProcessed').disabled=false;
-  id('fileEchoStatus').textContent='✓ Processed locally: ${selectedMode} mode, EQ, compressor, delay/dual tap, stereo ping-pong and room tail. Preview then SAVE PROCESSED WAV.';
+  id('fileEchoStatus').textContent='✓ Processed locally: '+selectedMode+' mode, EQ, compressor, delay/dual tap, stereo ping-pong and room tail. Preview then SAVE PROCESSED WAV.';
  }catch(err){id('fileEchoStatus').textContent='File processing failed: '+(err&&err.message?err.message:'unsupported audio file');}
  finally{if(decodeCtx)try{await decodeCtx.close();}catch(e){}}
 }
@@ -804,7 +804,8 @@ id('device').addEventListener('change',stageConnectionStatus);
  const mode=q('dd6Main').querySelector('[data-dd6-mode]');
  mode.addEventListener('change',()=>{q('mode').value=mode.value;q('mode').dispatchEvent(new Event('input',{bubbles:true}));q('mode').dispatchEvent(new Event('change',{bubbles:true}));syncDD6();});
  const syncToggle=q('dd6TempoSync'), syncDivision=q('dd6SyncDivision'), secondSync=q('dd6SecondSync');
- [syncToggle,syncDivision,secondSync].forEach(el=>el.addEventListener('change',()=>{if(syncToggle.checked)applyTempoSync();}));
+ try{const savedSync=JSON.parse(localStorage.getItem('naat_tempo_sync')||'{}');syncToggle.checked=!!savedSync.enabled;syncDivision.value=savedSync.division||'1';secondSync.checked=!!savedSync.second;}catch(e){}
+ [syncToggle,syncDivision,secondSync].forEach(el=>el.addEventListener('change',()=>{try{localStorage.setItem('naat_tempo_sync',JSON.stringify({enabled:syncToggle.checked,division:syncDivision.value,second:secondSync.checked}));}catch(e){}if(syncToggle.checked)applyTempoSync();}));
  const timePreset=q('dd6TimePreset');
  let presetApplying=false;
  timePreset.addEventListener('change',()=>{
