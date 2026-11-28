@@ -62,7 +62,7 @@ body{background:#061426;color:#e7f7ff;padding-bottom:105px}main{padding:10px}hea
 </style>
 <style id="dd6-reference-redesign">
 /* DD-6 / Digital Delay Max style: compact pedal-first interface */
-#categoryHome{display:none!important}
+#categoryHome{display:none!important}#luxHeader{display:none}
 #dd6Main{display:block;margin:0 0 90px}
 #dd6Main .dd6-top{display:flex;align-items:center;justify-content:space-between;padding:10px 4px 15px}
 #dd6Main .dd6-brand{font-size:14px;letter-spacing:.13em;font-weight:900;color:#f4f4f4}
@@ -331,7 +331,7 @@ function openCategory(category){
 }
 updateQuickAudio();window.scrollTo(0,0);
 }
-function showHome(){hideProfileSettings();id('luxHeader').style.display='block';navSelect('home');if(isRunning){if(!confirm('Stop current microphone and save any active recording before switching?'))return;stopMic();}
+function showHome(){hideProfileSettings();id('luxHeader').style.display='none';navSelect('home');if(isRunning){if(!confirm('Stop current microphone and save any active recording before switching?'))return;stopMic();}
  currentCategory=null;continueRehearsalAfterPermission=false;updateQuickAudio();id('studioPage').style.display='none';id('categoryHome').style.display='none';id('dd6Main').style.display='block';if(window.syncDD6)window.syncDD6();document.querySelector('.footer').hidden=true;window.scrollTo(0,0);
 }
 function persist(){savePresetStorage();}
@@ -771,7 +771,7 @@ id('device').addEventListener('change',stageConnectionStatus);
   put('dd6LevelVal',v('level')+'%');put('dd6FbVal',v('fb')+'%');put('dd6TimeVal',v('time')+' ms');put('dd6TimeRead',v('time')+' ms');put('dd6SecondVal',v('secondLevel')+'%');
   put('dd6ModeRead',v('mode')+' • '+(q('dualEnabled').checked?'DUAL':'SINGLE'));
   const bpm=q('tempo')?q('tempo').textContent:'-- BPM';put('dd6BpmRead','TAP: '+bpm);put('dd6TapBpm',bpm);
-  const fxOn=!window.bypass;put('dd6FxState',fxOn?'FX ON':'BYPASS');put('dd6BypassText',(fxOn?'FX ON':'BYPASS')+'\nFOOTSWITCH');
+  const fxOn=!bypass;put('dd6FxState',fxOn?'FX ON':'BYPASS');put('dd6BypassText',(fxOn?'FX ON':'BYPASS')+'\nFOOTSWITCH');
   if(q('dd6Bypass'))q('dd6Bypass').classList.toggle('active',fxOn);
   if(q('dd6Led'))q('dd6Led').classList.toggle('on',fxOn);
   if(q('dd6DelayType'))q('dd6DelayType').value=q('dualEnabled').checked?'dual':'single';
@@ -788,7 +788,7 @@ id('device').addEventListener('change',stageConnectionStatus);
  const pp=q('dd6Main').querySelector('[data-dd6-ping]');
  pp.addEventListener('change',()=>{q('pingPong').checked=pp.checked;q('pingPong').dispatchEvent(new Event('change',{bubbles:true}));if(q('dualEnabled'))q('dualEnabled').checked=pp.checked||dt.value==='dual';syncDD6();});
  const strip=q('dd6PresetStrip');
- if(strip){strip.innerHTML='';for(let i=0;i<5;i++){const b=document.createElement('button');b.textContent='CH'+(i+1);b.className=i===window.active?'active':'';b.onclick=()=>{loadChannel(i);syncDD6();};strip.appendChild(b);}}
+ if(strip){strip.innerHTML='';for(let i=0;i<5;i++){const b=document.createElement('button');b.textContent='CH'+(i+1);b.className=i===active?'active':'';b.onclick=()=>{loadChannel(i);syncDD6();};strip.appendChild(b);}}
  const oldRefresh=window.refreshKnobs;
  if(typeof oldRefresh==='function')window.refreshKnobs=function(){oldRefresh();syncDD6();};
  const oldTempo=window.tapTempo;
