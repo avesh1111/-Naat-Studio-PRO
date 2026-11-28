@@ -19,6 +19,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.view.WindowManager;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -215,6 +216,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void stop() { runOnUiThread(() -> { if (liveService != null) liveService.stopLive(); }); }
         @JavascriptInterface public void params(double level, double feedback, int ms, String mode, int gateDb, double master, boolean bypass) {
             if (engine != null) engine.setParameters(level, feedback, ms, mode, gateDb, master, bypass);
+        }
+        @JavascriptInterface public void keepScreenOn(boolean enabled) {
+            runOnUiThread(() -> { if (enabled) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
         }
         @JavascriptInterface public void advancedFx(String json) {
             if (engine == null || json == null || json.length() > 2000) return;
