@@ -616,7 +616,7 @@ async function renderFileEcho(){
   const raw=await file.arrayBuffer();
   decodeCtx=new (window.AudioContext||window.webkitAudioContext)();
   const sourceBuffer=await decodeCtx.decodeAudioData(raw);
-  const sr=sourceBuffer.sampleRate, channels=Math.max(1,Math.min(2,sourceBuffer.numberOfChannels));
+  const sr=sourceBuffer.sampleRate, channels=2; // always render stereo so the L/R ping-pong pans are preserved
   const delayMs=Math.max(20,Math.min(3200,+id('time').value||380));
   const secondMs=Math.max(40,Math.min(3200,+id('secondTime').value||620));
   const feedback=Math.max(0,Math.min(.88,(+id('fb').value||0)/100*.88));
