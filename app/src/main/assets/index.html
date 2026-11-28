@@ -607,7 +607,67 @@ window.nativeEvent=(type,txt)=>{
  } else if(type==='loop'){id('tempo').textContent='LOOP '+txt;}
 };
 let processedWavBlob=null;function encodeWav(buffer){const channels=buffer.numberOfChannels,sr=buffer.sampleRate,frames=buffer.length,dataSize=frames*channels*2,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);const write=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};write(0,'RIFF');v.setUint32(4,36+dataSize,true);write(8,'WAVE');write(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,sr,true);v.setUint32(28,sr*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);write(36,'data');v.setUint32(40,dataSize,true);let p=44;for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){let x=Math.max(-1,Math.min(1,buffer.getChannelData(c)[i]));v.setInt16(p,x<0?x*32768:x*32767,true);p+=2;}return new Blob([ab],{type:'audio/wav'});}
-async function renderFileEcho(){const f=id('audioFile').files&&id('audioFile').files[0];if(!f){id('fileEchoStatus').textContent='Please choose an audio file first.';return;}try{id('fileEchoStatus').textContent='Decoding audio and rendering delay…';const bytes=await f.arrayBuffer(),ctx=new (window.AudioContext||window.webkitAudioContext)(),buf=await ctx.decodeAudioData(bytes);const tail=Math.min(6,Math.max(1,+id('fb').value/100*5));const length=buf.length+Math.ceil(buf.sampleRate*tail);const off=new OfflineAudioContext(buf.numberOfChannels,length,buf.sampleRate);const src=off.createBufferSource();src.buffer=buf;const dry=off.createGain(),delay=off.createDelay(3.3),fb=off.createGain(),wet=off.createGain();dry.gain.value=.85;delay.delayTime.value=Math.max(.02,+id('time').value/1000);fb.gain.value=Math.min(.82,+id('fb').value/100*.82);wet.gain.value=+id('level').value/100;src.connect(dry);dry.connect(off.destination);src.connect(delay);delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(off.destination);src.start(0);const rendered=await off.startRendering();processedWavBlob=encodeWav(rendered);const url=URL.createObjectURL(processedWavBlob);id('filePreview').src=url;id('downloadProcessed').disabled=false;id('fileEchoStatus').textContent='✓ Echo processed locally. Preview the result, then tap SAVE PROCESSED WAV.';try{await ctx.close();}catch(e){}}catch(e){id('fileEchoStatus').textContent='File processing failed: '+e.message;}}
+async function renderFileEcho(){
+ const file=id('audioFile').files&&id('audioFile').files[0];
+ if(!file){id('fileEchoStatus').textContent='Please choose an audio file first.';return;}
+ let decodeCtx;
+ try{
+  id('fileEchoStatus').textContent='Loading file and applying Naat Studio PRO effects locally…';
+  const raw=await file.arrayBuffer();
+  decodeCtx=new (window.AudioContext||window.webkitAudioContext)();
+  const sourceBuffer=await decodeCtx.decodeAudioData(raw);
+  const sr=sourceBuffer.sampleRate, channels=Math.max(1,Math.min(2,sourceBuffer.numberOfChannels));
+  const delayMs=Math.max(20,Math.min(3200,+id('time').value||380));
+  const secondMs=Math.max(40,Math.min(3200,+id('secondTime').value||620));
+  const feedback=Math.max(0,Math.min(.88,(+id('fb').value||0)/100*.88));
+  const wetLevel=Math.max(0,Math.min(1,(+id('level').value||0)/100));
+  const advanced=advancedState();
+  const tailSec=Math.min(12,Math.max(2,Math.max(delayMs,advanced.dual?secondMs:delayMs)/1000*(feedback>.01?Math.ceil(Math.log(.015)/Math.log(Math.max(.05,feedback))):2)));
+  const frames=sourceBuffer.length+Math.ceil(sr*tailSec);
+  const offline=new OfflineAudioContext(channels,frames,sr);
+  const src=offline.createBufferSource();src.buffer=sourceBuffer;
+  const input=offline.createGain();input.gain.value=1;
+  src.connect(input);
+  // File-only noise cut and five-band EQ. This is filtering, not AI noise removal.
+  const hp=offline.createBiquadFilter();hp.type='highpass';hp.frequency.value=75;hp.Q.value=.707;input.connect(hp);
+  const eqFreq=[120,350,1000,3200,8500],eqNodes=[];
+  let chain=hp;
+  for(let i=0;i<5;i++){
+   const eq=offline.createBiquadFilter();eq.type=i===0?'lowshelf':i===4?'highshelf':'peaking';eq.frequency.value=eqFreq[i];eq.Q.value=.85;
+   eq.gain.value=Math.max(-12,Math.min(12,+id('eq'+i).value||0));chain.connect(eq);chain=eq;eqNodes.push(eq);
+  }
+  const comp=offline.createDynamicsCompressor();
+  comp.threshold.value=-24;comp.knee.value=18;comp.ratio.value=1+Math.max(0,Math.min(1,+id('compAmount').value/100))*5;comp.attack.value=.008;comp.release.value=.18;
+  chain.connect(comp);
+  const dry=offline.createGain();dry.gain.value=.78;comp.connect(dry);dry.connect(offline.destination);
+  // Stereo ping-pong: delay taps alternate across hard L/R pans with cross-feedback.
+  const delayA=offline.createDelay(3.5),delayB=offline.createDelay(3.5);
+  delayA.delayTime.value=delayMs/1000;delayB.delayTime.value=(advanced.dual?secondMs:delayMs)/1000;
+  const tapA=offline.createGain(),tapB=offline.createGain(),panA=offline.createStereoPanner(),panB=offline.createStereoPanner();
+  tapA.gain.value=wetLevel*.62;tapB.gain.value=wetLevel*(advanced.dual?advanced.secondLevel:.42);
+  panA.pan.value=advanced.pingPong?-1:-.35;panB.pan.value=advanced.pingPong?1:.35;
+  comp.connect(delayA);comp.connect(delayB);delayA.connect(tapA);tapA.connect(panA);panA.connect(offline.destination);delayB.connect(tapB);tapB.connect(panB);panB.connect(offline.destination);
+  const fbA=offline.createGain(),fbB=offline.createGain();
+  fbA.gain.value=feedback;fbB.gain.value=feedback;
+  if(advanced.pingPong){delayA.connect(fbA);fbA.connect(delayB);delayB.connect(fbB);fbB.connect(delayA);}
+  else {delayA.connect(fbA);fbA.connect(delayA);delayB.connect(fbB);fbB.connect(delayB);}
+  // Lightweight room tail using three short, damped reflections.
+  const rvMix=Math.max(0,Math.min(.7,+id('rvMix').value/100)),rvSize=Math.max(0,Math.min(1,+id('rvSize').value/100));
+  if(id('hallEnabled').checked||rvMix>.01){
+   const rv=offline.createGain();rv.gain.value=rvMix;
+   const roomDelay=offline.createDelay(.2);roomDelay.delayTime.value=.035+rvSize*.11;
+   const roomFb=offline.createGain();roomFb.gain.value=.18+rvSize*.25;
+   comp.connect(roomDelay);roomDelay.connect(roomFb);roomFb.connect(roomDelay);roomDelay.connect(rv);rv.connect(offline.destination);
+  }
+  src.start(0);
+  const rendered=await offline.startRendering();
+  processedWavBlob=encodeWav(rendered);
+  const url=URL.createObjectURL(processedWavBlob);id('filePreview').src=url;
+  id('downloadProcessed').disabled=false;
+  id('fileEchoStatus').textContent='✓ Processed locally: vocal EQ, compressor, delay/dual tap, stereo ping-pong option and room tail. Preview then SAVE PROCESSED WAV.';
+ }catch(err){id('fileEchoStatus').textContent='File processing failed: '+(err&&err.message?err.message:'unsupported audio file');}
+ finally{if(decodeCtx)try{await decodeCtx.close();}catch(e){}}
+}
 function downloadProcessedWav(){if(!processedWavBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(processedWavBlob);a.download=(id('audioFile').files[0]?.name||'naat-audio').replace(/\.[^.]+$/,'')+'_NaatStudio_Echo.wav';document.body.appendChild(a);a.click();a.remove();id('fileEchoStatus').textContent='Processed WAV generated. If Android does not open a save dialog, use the browser download notification.';}
 function toggleTheme(){document.body.classList.toggle('theme-light');try{localStorage.setItem('naat_theme',document.body.classList.contains('theme-light')?'light':'dark');}catch(e){}}
 try{if(localStorage.getItem('naat_theme')==='light')document.body.classList.add('theme-light');}catch(e){}
