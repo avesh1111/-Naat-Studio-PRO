@@ -352,7 +352,7 @@ function advancedState(){return{dual:id('dualEnabled').checked,secondMs:+id('sec
 function current(){return{level:Number(id('level').value),fb:Number(id('fb').value),time:Number(id('time').value),mode:id('mode').value,hall:id('hallEnabled').checked,advanced:advancedState(),tempoSync:{enabled:!!id('dd6TempoSync')&&id('dd6TempoSync').checked,division:id('dd6SyncDivision')?id('dd6SyncDivision').value:'1',second:!!id('dd6SecondSync')&&id('dd6SecondSync').checked}};}
 function saveCurrent(i){Object.assign(presets[i],current());persist();id('savedNotice').textContent='✓ CH'+(i+1)+' SAVED';bindPresetButtons();setTimeout(()=>id('savedNotice').textContent='SAVED PRESETS',1800);}
 function loadChannel(i){active=i;const p=presets[i];id('level').value=p.level;id('fb').value=p.fb;id('time').value=p.time;id('mode').value=p.mode;id('hallEnabled').checked=!!p.hall;const ts=p.tempoSync||{};if(id('dd6TempoSync'))id('dd6TempoSync').checked=!!ts.enabled;if(id('dd6SyncDivision'))id('dd6SyncDivision').value=ts.division||'1';if(id('dd6SecondSync'))id('dd6SecondSync').checked=!!ts.second;const a=p.advanced||{};id('dualEnabled').checked=!!a.dual;id('rvMix').value=Math.round((a.reverbMix==null?.18:a.reverbMix)*100);id('rvSize').value=Math.round((a.reverbSize==null?.5:a.reverbSize)*100);id('secondTime').value=a.secondMs||620;id('secondLevel').value=Math.round((a.secondLevel==null?.35:a.secondLevel)*100);id('pingPong').checked=!!a.pingPong;id('compAmount').value=Math.round((a.compressor==null?.25:a.compressor)*100);(a.eq||[0,0,0,0,0]).forEach((v,j)=>{if(id('eq'+j))id('eq'+j).value=v;});id('selectedName').textContent='CH'+(i+1)+' — '+p.name;refreshKnobs();bindPresetButtons();renderPresetLibrary();updateHeroChannels();}
-function refreshKnobs(){id('levelValue').textContent=id('level').value+'%';id('fbValue').textContent=id('fb').value+'%';id('timeValue').textContent=id('time').value+' ms';id('gateValue').textContent=id('gate').value+' dB';id('masterValue').textContent=id('master').value+'%';id('secondTimeVal').textContent=id('secondTime').value+' ms';id('secondLevelVal').textContent=id('secondLevel').value+'%';id('compVal').textContent=id('compAmount').value+'%';id('rvMixVal').textContent=id('rvMix').value+'%';id('rvSizeVal').textContent=id('rvSize').value+'%';[0,1,2,3,4].forEach(i=>id('eqv'+i).textContent=id('eq'+i).value+' dB');if(native&&native.hall)native.hall(id('hallEnabled').checked);if(native)native.params(+id('level').value/100,+id('fb').value/100,+id('time').value,id('mode').value,+id('gate').value,+id('master').value/100,bypass);if(native&&native.advancedFx)native.advancedFx(JSON.stringify(advancedState()));}
+function refreshKnobs(){id('levelValue').textContent=id('level').value+'%';id('fbValue').textContent=id('fb').value+'%';id('timeValue').textContent=id('time').value+' ms';id('gateValue').textContent=id('gate').value+' dB';id('masterValue').textContent=id('master').value+'%';id('secondTimeVal').textContent=id('secondTime').value+' ms';id('secondLevelVal').textContent=id('secondLevel').value+'%';id('compVal').textContent=id('compAmount').value+'%';id('rvMixVal').textContent=id('rvMix').value+'%';id('rvSizeVal').textContent=id('rvSize').value+'%';[0,1,2,3,4].forEach(i=>id('eqv'+i).textContent=id('eq'+i).value+' dB');if(native&&native.hall)native.hall(id('hallEnabled').checked);if(native)native.params(+id('level').value/100,+id('fb').value/100,+id('time').value,id('mode').value,+id('gate').value,+id('master').value/100,bypass);if(native&&native.advancedFx)native.advancedFx(JSON.stringify(advancedState()));updateLiveFileFx();}
 ['level','fb','time','mode','gate','master','hallEnabled','dualEnabled','secondTime','secondLevel','pingPong','compAmount','rvMix','rvSize','eq0','eq1','eq2','eq3','eq4'].forEach(k=>id(k).addEventListener('input',refreshKnobs));
 id('presetSearch').addEventListener('input',renderPresetLibrary);
 id('presetFilter').addEventListener('change',renderPresetLibrary);
@@ -678,7 +678,49 @@ window.nativeEvent=(type,txt)=>{
  } else if(type==='loop'){id('tempo').textContent='LOOP '+txt;}
 };
 let processedWavBlob=null;function encodeWav(buffer){const channels=buffer.numberOfChannels,sr=buffer.sampleRate,frames=buffer.length,dataSize=frames*channels*2,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);const write=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};write(0,'RIFF');v.setUint32(4,36+dataSize,true);write(8,'WAVE');write(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,sr,true);v.setUint32(28,sr*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);write(36,'data');v.setUint32(40,dataSize,true);let p=44;for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){let x=Math.max(-1,Math.min(1,buffer.getChannelData(c)[i]));v.setInt16(p,x<0?x*32768:x*32767,true);p+=2;}return new Blob([ab],{type:'audio/wav'});}
-async function renderFileEcho(){
+async 
+// Live file playback DD effect chain. Original MP3 plays through this graph;
+// DD controls update its AudioParams immediately while the file is playing.
+let liveFileAudioCtx=null,liveFileSource=null,liveFileDelay=null,liveFileFeedback=null,liveFileWet=null,liveFileDry=null,liveFileTone=null,liveFileOfflinePreview=false;
+function ensureLiveFileFx(){
+ const audio=id('filePreview');
+ if(liveFileAudioCtx)return;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC){id('fileEchoStatus').textContent='Live audio effects are not supported by this Android WebView. Use PROCESS ECHO & PREVIEW.';return;}
+ liveFileAudioCtx=new AC();
+ liveFileSource=liveFileAudioCtx.createMediaElementSource(audio);
+ const hp=liveFileAudioCtx.createBiquadFilter();hp.type='highpass';hp.frequency.value=55;hp.Q.value=.707;
+ const eqFreq=[120,350,1000,3200,8500];let chain=hp;
+ liveFileEq=[];
+ for(let i=0;i<5;i++){const eq=liveFileAudioCtx.createBiquadFilter();eq.type=i===0?'lowshelf':i===4?'highshelf':'peaking';eq.frequency.value=eqFreq[i];eq.Q.value=.85;chain.connect(eq);chain=eq;liveFileEq.push(eq);}
+ liveFileDry=liveFileAudioCtx.createGain();liveFileDry.gain.value=1;
+ liveFileDelay=liveFileAudioCtx.createDelay(3.5);liveFileFeedback=liveFileAudioCtx.createGain();liveFileWet=liveFileAudioCtx.createGain();
+ liveFileTone=liveFileAudioCtx.createBiquadFilter();liveFileTone.type='lowpass';liveFileTone.frequency.value=6800;
+ liveFileSource.connect(hp);chain.connect(liveFileDry);liveFileDry.connect(liveFileAudioCtx.destination);
+ chain.connect(liveFileDelay);liveFileDelay.connect(liveFileTone);liveFileTone.connect(liveFileWet);liveFileWet.connect(liveFileAudioCtx.destination);
+ liveFileTone.connect(liveFileFeedback);liveFileFeedback.connect(liveFileDelay);
+}
+let liveFileEq=[];
+function updateLiveFileFx(){
+ if(!liveFileAudioCtx||!liveFileDelay)return;
+ const t=liveFileAudioCtx.currentTime,mode=id('mode').value;
+ liveFileDelay.delayTime.setTargetAtTime(Math.max(.02,Math.min(3.2,+id('time').value/1000)),t,.025);
+ liveFileFeedback.gain.setTargetAtTime(Math.max(0,Math.min(.86,+id('fb').value/100*.86)),t,.025);
+ liveFileWet.gain.setTargetAtTime((bypass||liveFileOfflinePreview)?0:Math.max(0,Math.min(1,+id('level').value/100*.72)),t,.025);
+ liveFileDry.gain.setTargetAtTime(1,t,.025);
+ liveFileTone.frequency.setTargetAtTime(mode==='WARM'?4200:mode==='TAPE'?5200:mode==='ANALOG'?6800:12000,t,.03);
+ [0,1,2,3,4].forEach(i=>{if(liveFileEq[i])liveFileEq[i].gain.setTargetAtTime(Math.max(-12,Math.min(12,+id('eq'+i).value||0)),t,.03);});
+}
+id('audioFile').addEventListener('change',()=>{
+ const file=id('audioFile').files&&id('audioFile').files[0];if(!file)return;
+ liveFileOfflinePreview=false;processedWavBlob=null;id('downloadProcessed').disabled=true;
+ const audio=id('filePreview');audio.src=URL.createObjectURL(file);audio.load();
+ ensureLiveFileFx();updateLiveFileFx();
+ id('fileEchoStatus').textContent='Original file loaded. Press ▶ on the player: DD TIME / FEEDBACK / E.LEVEL and EQ changes apply live during playback. PROCESS button is for offline WAV export.';
+});
+id('filePreview').addEventListener('play',()=>{if(liveFileAudioCtx&&liveFileAudioCtx.state==='suspended')liveFileAudioCtx.resume();updateLiveFileFx();});
+
+function renderFileEcho(){
  const file=id('audioFile').files&&id('audioFile').files[0];
  if(!file){id('fileEchoStatus').textContent='Please choose an audio file first.';return;}
  let decodeCtx;
@@ -753,7 +795,7 @@ async function renderFileEcho(){
   src.start(0);
   const rendered=await offline.startRendering();
   processedWavBlob=encodeWav(rendered);
-  const url=URL.createObjectURL(processedWavBlob);id('filePreview').src=url;
+  const url=URL.createObjectURL(processedWavBlob);liveFileOfflinePreview=true;id('filePreview').src=url;updateLiveFileFx();
   id('downloadProcessed').disabled=false;
   id('fileEchoStatus').textContent='✓ Processed locally: '+selectedMode+' mode, EQ, compressor, delay/dual tap, stereo ping-pong and room tail. Preview then SAVE PROCESSED WAV.';
  }catch(err){id('fileEchoStatus').textContent='File processing failed: '+(err&&err.message?err.message:'unsupported audio file');}
