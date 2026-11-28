@@ -266,6 +266,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void params(double level, double feedback, int ms, String mode, int gateDb, double master, boolean bypass) {
             if (engine != null) engine.setParameters(level, feedback, ms, mode, gateDb, master, bypass);
         }
+        @JavascriptInterface public void hold(boolean enabled) { if (engine != null) engine.setHoldEnabled(enabled); }
         @JavascriptInterface public void keepScreenOn(boolean enabled) {
             runOnUiThread(() -> { if (enabled) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
         }
