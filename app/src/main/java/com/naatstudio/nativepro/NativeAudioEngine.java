@@ -849,8 +849,9 @@ public final class NativeAudioEngine {
                         boolean dryRoute = (bluetoothPlayback && bluetoothDryTest) ||
                             (!bluetoothPlayback && wiredDryTest && monitor);
                         if (pingPongEnabled && !bypass && !dryRoute) {
-                            float dry = lastDryComponent * (float)master;
-                            float wet = lastWetComponent * (float)master;
+                            float stageScale = stageVocalOnly ? (float)vocalVolume : 1f;
+                            float dry = lastDryComponent * (float)master * stageScale;
+                            float wet = lastWetComponent * (float)master * stageScale;
                             double tapPhase = (phase * 1000.0 / Math.max(1, delayMs)) % 2.0;
                             left = dry * .70710678f + (tapPhase < 1.0 ? wet : 0f);
                             right = dry * .70710678f + (tapPhase >= 1.0 ? wet : 0f);
