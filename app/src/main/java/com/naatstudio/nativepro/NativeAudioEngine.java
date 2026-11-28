@@ -116,7 +116,7 @@ public final class NativeAudioEngine {
     void setParameters(double lev, double feed, int time, String presetMode, int gate, double vol, boolean isBypass) {
         level = clamp(lev, 0, 1.0);
         feedback = clamp(feed, 0, .94);
-        delayMs = (int) clamp(time, 20, 2000);
+        delayMs = (int) clamp(time, 20, 3200);
         if (presetMode != null) mode = presetMode.toUpperCase(Locale.US);
         gateDb = (int) clamp(gate, -80, -20);
         master = clamp(vol, 0, 1.0);
@@ -605,7 +605,7 @@ public final class NativeAudioEngine {
         }
     }
     private void initDSP() {
-        delayLine = new float[sampleRate * 3]; writeIndex = 0;
+        delayLine = new float[sampleRate * 4]; writeIndex = 0;
         reverse = new float[sampleRate]; reverseIndex = 0; reverseFilled = false;
         loop = new float[sampleRate * 40]; loopLength = 0; loopPos = 0; loopState = 0;
         hallA = new float[(int)(sampleRate * .087)];
