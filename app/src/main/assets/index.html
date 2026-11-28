@@ -104,7 +104,52 @@ body{background:#061426;color:#e7f7ff;padding-bottom:105px}main{padding:10px}hea
 #dd6Main .dd6-presetstrip button.active{background:#087eb2;border-color:#56dcff;color:#fff}
 @media(max-width:360px){#dd6Main .dd6-knob{width:44px;height:44px}#dd6Main .dd6-control label{font-size:8px}#dd6Main .dd6-digital{font-size:28px}}
 </style>
-</head><body>
+<style id="dd-max-reference-match">
+/* Reference-inspired DD MAX + File Echo surface */
+#dd6Main{background:linear-gradient(180deg,#f0ead9,#d9d1bf);border:3px solid #b8ae99;border-radius:34px;padding:14px 12px 18px;color:#20232a;box-shadow:0 10px 28px #0009,inset 0 2px 5px #fff8}
+#dd6Main .dd6-top{padding:4px 7px 12px}
+#dd6Main .dd6-brand{color:#2c3036;font-size:13px}
+#dd6Main .dd6-brand em{color:#2b78bd}
+#dd6Main .dd6-top small{color:#5b6066}
+#dd6Main .dd6-menu{background:#e1d9c8;color:#333;border-color:#9d9689}
+#dd6Main .dd6-pedal{background:linear-gradient(160deg,#303238,#151619 48%,#28292c);border:3px solid #d0c7b4;border-radius:27px;padding:12px;box-shadow:0 8px 15px #0008,inset 0 1px #fff7}
+#dd6Main .dd6-screen{background:#15171b;border:1px solid #4b4e53;border-radius:10px}
+#dd6Main .dd6-digital{color:#e7e9eb;text-shadow:none}
+#dd6Main .dd6-screenhead b{color:#69d6ff}
+#dd6Main .dd6-knobs{gap:6px}
+#dd6Main .dd6-control{background:transparent;border:0;border-radius:0;padding:5px 1px}
+#dd6Main .dd6-knob{width:clamp(47px,15vw,70px);height:clamp(47px,15vw,70px);border:5px solid #101114;background:radial-gradient(circle at 30% 25%,#f5f5f3,#c7c9ca 47%,#7c8084 78%,#25272a);box-shadow:0 5px 8px #0009,inset 0 2px 3px #fff}
+#dd6Main .dd6-knob:before{background:#202329;height:17px;top:8px}
+#dd6Main .dd6-control label{color:#f0f0ee;font-size:9px;letter-spacing:.03em}
+#dd6Main .dd6-control output{color:#82dff5}
+#dd6Main .dd6-mode select,#dd6Main .dd6-timepreset select{background:#26282c;color:#eee;border-color:#575b61}
+#dd6Main .dd6-dual{background:#25272b;color:#eee}
+#dd6Main .dd6-footstatus{color:#ddd}
+#dd6Main .dd6-tap{background:linear-gradient(#4d5055,#25272b);color:#f4f4f4;border-color:#686b70}
+#dd6Main .dd6-action{background:linear-gradient(145deg,#3b3e44,#202226);border-color:#666a70}
+#dd6Main .dd6-action b{color:#f6f2e9}
+#dd6Main .dd6-action small{color:#c6c8cb}
+#dd6Main .dd6-presetstrip button{background:#292b30;color:#eee}
+#fileEchoPanel{background:#2c2d33!important;border:2px solid #8c8d92!important;border-radius:27px!important;padding:20px 15px!important;color:#f0f0f2!important;box-shadow:0 12px 32px #0009,inset 0 1px #ffffff28!important}
+#fileEchoPanel .fe-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#fileEchoPanel h2{font-size:clamp(27px,8vw,40px);letter-spacing:0;color:#a8a9b1;margin:0 0 12px;font-weight:500;text-transform:none}
+#fileEchoPanel .fe-close{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:#2d2e34;border:2px solid #4d4f57;color:#eee;font-size:30px;font-weight:300}
+#fileEchoPanel .fe-help{font-size:14px;line-height:1.7;color:#f0f0f2;margin:14px 0}
+#fileEchoPanel #audioFile{display:block;width:100%;height:0;opacity:0;position:absolute;pointer-events:none}
+#fileEchoPanel .fe-file-label{display:flex;align-items:center;justify-content:center;min-height:74px;border:2px solid #555861;border-radius:19px;background:#383a42;color:#f7f7f8;font-size:20px;font-weight:900;margin:18px 0 12px;box-shadow:inset 0 1px #ffffff1b}
+#fileEchoPanel .fe-filename{font-size:14px;color:#f1f1f2;overflow-wrap:anywhere;margin:8px 0 15px}
+#fileEchoPanel .fe-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#fileEchoPanel .fe-two .btn{min-height:74px;border-radius:18px;font-size:19px;text-transform:none}
+#fileEchoPanel .fe-two .btn.ghost{background:#383a42!important;border:2px solid #555861!important;color:#f4f4f5!important}
+#fileEchoPanel .fe-wide{width:100%;min-height:76px;border:2px solid #555861;border-radius:18px;background:#383a42;color:#f3f3f4;font-size:19px;font-weight:900;margin:10px 0;text-transform:none}
+#fileEchoPanel .fe-wide span{display:inline-block;background:#5b5d65;border-radius:30px;padding:5px 17px;margin-left:9px;font-size:15px}
+#fileEchoPanel .fe-status{font-size:14px;color:#f1f1f2;margin:17px 0 12px;min-height:24px}
+#fileEchoPanel .fe-status.clipping{background:#3a2528;border-radius:12px;padding:12px;color:#ffd0ce}
+#fileEchoPanel .fe-share{margin-top:12px}
+#fileEchoPanel .fe-settings{display:block;text-align:center;color:#b5b6bc;font-size:15px;text-decoration:underline;font-weight:700;margin:22px 0 10px}
+#fileEchoPanel #filePreview{display:block;background:#202127;border-radius:12px}
+@media(max-width:370px){#fileEchoPanel{padding:16px 12px!important}#fileEchoPanel .fe-two .btn,#fileEchoPanel .fe-wide{font-size:16px;min-height:66px}}
+</style></head><body>
 <main>
 <header id="luxHeader"><div class="topnav"><button onclick="showSettings()" aria-label="Menu">☰</button><button onclick="showProfile()" aria-label="My Profile">♙</button></div><div class="mark">PROFESSIONAL VOCAL FX STUDIO</div><h1>NAAT STUDIO <span style="color:#02dcf7">PRO</span></h1><div class="sub">Professional Vocal FX Studio</div><div class="mosqueWave" aria-hidden="true">☾</div><div class="heroChannels" id="heroChannels"></div></header>
 
@@ -180,7 +225,25 @@ body{background:#061426;color:#e7f7ff;padding-bottom:105px}main{padding:10px}hea
 </section>
 <section class="panel" id="fxPanel"><h2>02 / DIGITAL DELAY PEDAL</h2><div class="pedal"><div class="pedalHead"><div class="knobs"><div class="knob"><h3>E.LEVEL</h3><div class="knobring"></div><div class="knobvalue" id="levelValue">60%</div><input type="range" id="level" min="0" max="100" value="60"/></div><div class="knob"><h3>FEEDBACK</h3><div class="knobring"></div><div class="knobvalue" id="fbValue">25%</div><input type="range" id="fb" min="0" max="94" value="25"/></div><div class="knob"><h3>TIME</h3><div class="knobring"></div><div class="knobvalue" id="timeValue">380 ms</div><input type="range" id="time" min="20" max="3200" step="10" value="380"/></div></div><div class="mode"><label>MODE — 11 LIVE AUDIO EFFECTS</label><select id="mode"><option>LOOP</option><option>ANALOG</option><option>STANDARD</option><option>TAPE</option><option>WARM</option><option>REVERSE</option><option>+RV</option><option>SHIM</option><option>MOD</option><option>WARP</option><option>GLT</option></select></div></div><div class="pedalBase"><strong>DD-8</strong><small>DIGITAL DELAY</small><div class="pedalFoot"><span class="led on" id="led"></span><button class="footswitch" id="bypassBtn" title="Toggle BYPASS"></button><span class="chip" id="bypassStatus">FX ON</span></div><small style="display:block;margin-top:14px">FOOTSWITCH — BYPASS</small></div></div></section>
 <section class="panel"><h2>TAP TEMPO</h2><div class="row"><button class="btn full" onclick="tapTempo()">♩ TAP TEMPO • SET DELAY TIME</button><span class="chip" id="tempo">-- BPM</span></div><p class="tiny">Tap four beats at the Naat rhythm. The main delay time will update to the measured tempo.</p></section><section class="panel"><h2>PRESET HALL REVERB</h2><div class="toggle"><input type="checkbox" id="hallEnabled"/><span>HALL REVERB ON — vocal only (independent of DD Mode)</span></div><label>REVERB MIX <span id="rvMixVal">18%</span></label><input type="range" id="rvMix" min="0" max="70" value="18"><label>REVERB SIZE <span id="rvSizeVal">50%</span></label><input type="range" id="rvSize" min="0" max="100" value="50"><p class="tiny" id="sourceModeNote">Excel DD MODE: M / L / S and TEMPO are source references; DD-8 STANDARD with matching delay ms is the nearest available approximation. Imported values are not calibrated BOSS knob percentages.</p></section>
-<section class="panel" id="advancedFxPanel"><h2>03 / ADVANCED FX • DUAL DELAY</h2><p class="tiny">Live vocal processing • controls are sent to the native PCM engine. Dual taps share the existing feedback loop; ping-pong mode creates an alternating echo pattern (mono-safe), not true stereo separation.</p><div class="toggle"><input type="checkbox" id="dualEnabled"><span>DUAL DELAY ON</span></div><label>SECOND DELAY TIME <span id="secondTimeVal">620 ms</span></label><input type="range" id="secondTime" min="40" max="3200" step="10" value="620"><label>SECOND TAP LEVEL <span id="secondLevelVal">35%</span></label><input type="range" id="secondLevel" min="0" max="100" value="35"><div class="toggle"><input type="checkbox" id="pingPong"><span>ALTERNATING / PING-PONG ECHO</span></div><div class="line"></div><h3>VOCAL COMPRESSOR</h3><label>COMPRESSOR AMOUNT <span id="compVal">25%</span></label><input type="range" id="compAmount" min="0" max="100" value="25"><div class="line"></div><h3>5-BAND NAAT VOCAL EQ (±12 dB)</h3><div class="eqgrid"><div><label>LOW <span id="eqv0">0 dB</span></label><input type="range" id="eq0" min="-12" max="12" value="0"></div><div><label>LOW MID <span id="eqv1">0 dB</span></label><input type="range" id="eq1" min="-12" max="12" value="0"></div><div><label>MID <span id="eqv2">0 dB</span></label><input type="range" id="eq2" min="-12" max="12" value="0"></div><div><label>HIGH MID <span id="eqv3">0 dB</span></label><input type="range" id="eq3" min="-12" max="12" value="0"></div><div><label>HIGH <span id="eqv4">0 dB</span></label><input type="range" id="eq4" min="-12" max="12" value="0"></div></div><div class="twocol"><button class="btn ghost" onclick="applyEqPreset('naat')">NAAT VOCAL EQ</button><button class="btn ghost" onclick="applyEqPreset('clear')">CLEAR VOICE</button></div><button class="btn ghost full" style="margin-top:10px" onclick="resetAdvancedFx()">RESET ADVANCED FX</button></section><section class="panel" id="fileEchoPanel"><h2>04 / FILE ECHO • PROCESS & EXPORT</h2><p class="tiny">Choose an audio file to process offline with the current delay, dual taps, stereo ping-pong, EQ, compressor and reverb settings. Preview and export the processed stereo WAV locally.</p><input id="audioFile" type="file" accept="audio/*"><audio id="filePreview" controls style="width:100%;margin:12px 0"></audio><div class="twocol"><button class="btn" onclick="renderFileEcho()">PROCESS ECHO & PREVIEW</button><button class="btn ghost" id="downloadProcessed" disabled onclick="downloadProcessedWav()">SAVE PROCESSED WAV</button></div><div class="status" id="fileEchoStatus">Select an audio file to preview. Processing happens locally on this device.</div></section><section class="panel" id="performancePanel"><h2>05 / PERFORMANCE & PRESET SHARE</h2><div class="twocol"><button class="btn ghost" onclick="shareCurrentPreset()">EXPORT PRESET CODE</button><button class="btn ghost" onclick="importPresetCode()">IMPORT PRESET CODE</button></div><button class="btn full" style="margin-top:10px" id="performanceLock" onclick="togglePerformanceLock()">🔒 LOCK LIVE CONTROLS</button><p class="tiny" id="lockStatus">Long-performance protection prevents accidental control changes while performing.</p></section><section class="panel"><h2>06 / NATIVE MICROPHONE & OUTPUT</h2><p class="help">Native Android AudioRecord captures your phone, USB, or supported Bluetooth microphone. Android—not the HTML browser—opens the mic.</p><label>SELECT INPUT MICROPHONE</label><select id="device"><option value="default">Android default microphone</option></select><div class="twocol"><button class="btn ghost" onclick="refreshDevices()">↻ REFRESH MIC LIST</button><button class="btn ghost" onclick="startMic()">🎙 START NATIVE MIC</button><button class="btn ghost" onclick="grantBluetooth()">BLUETOOTH PERMISSION</button><button class="btn ghost" onclick="stopMic()">STOP MIC</button></div><div style="height:11px"></div><div class="toggle"><input id="monitor" type="checkbox"/><span>LIVE monitoring into speaker/earbuds (OFF recommended for recording; Bluetooth can delay)</span></div>
+<section class="panel" id="advancedFxPanel"><h2>03 / ADVANCED FX • DUAL DELAY</h2><p class="tiny">Live vocal processing • controls are sent to the native PCM engine. Dual taps share the existing feedback loop; ping-pong mode creates an alternating echo pattern (mono-safe), not true stereo separation.</p><div class="toggle"><input type="checkbox" id="dualEnabled"><span>DUAL DELAY ON</span></div><label>SECOND DELAY TIME <span id="secondTimeVal">620 ms</span></label><input type="range" id="secondTime" min="40" max="3200" step="10" value="620"><label>SECOND TAP LEVEL <span id="secondLevelVal">35%</span></label><input type="range" id="secondLevel" min="0" max="100" value="35"><div class="toggle"><input type="checkbox" id="pingPong"><span>ALTERNATING / PING-PONG ECHO</span></div><div class="line"></div><h3>VOCAL COMPRESSOR</h3><label>COMPRESSOR AMOUNT <span id="compVal">25%</span></label><input type="range" id="compAmount" min="0" max="100" value="25"><div class="line"></div><h3>5-BAND NAAT VOCAL EQ (±12 dB)</h3><div class="eqgrid"><div><label>LOW <span id="eqv0">0 dB</span></label><input type="range" id="eq0" min="-12" max="12" value="0"></div><div><label>LOW MID <span id="eqv1">0 dB</span></label><input type="range" id="eq1" min="-12" max="12" value="0"></div><div><label>MID <span id="eqv2">0 dB</span></label><input type="range" id="eq2" min="-12" max="12" value="0"></div><div><label>HIGH MID <span id="eqv3">0 dB</span></label><input type="range" id="eq3" min="-12" max="12" value="0"></div><div><label>HIGH <span id="eqv4">0 dB</span></label><input type="range" id="eq4" min="-12" max="12" value="0"></div></div><div class="twocol"><button class="btn ghost" onclick="applyEqPreset('naat')">NAAT VOCAL EQ</button><button class="btn ghost" onclick="applyEqPreset('clear')">CLEAR VOICE</button></div><button class="btn ghost full" style="margin-top:10px" onclick="resetAdvancedFx()">RESET ADVANCED FX</button></section><section class="panel" id="fileEchoPanel" aria-label="File echo">
+ <div class="fe-head"><h2>File echo</h2><button class="fe-close" onclick="showHome()" aria-label="Close file echo">×</button></div>
+ <p class="fe-help">Pick any naat, audio or video file (only the sound of a video is used), add echo to it, listen and save.</p>
+ <label class="fe-file-label" for="audioFile">Choose File</label>
+ <input id="audioFile" type="file" accept="audio/*,video/*" aria-label="Choose audio or video file">
+ <div class="fe-filename" id="feFilename">No file selected</div>
+ <div class="fe-two">
+  <button class="btn red" id="feStop" onclick="fileEchoStop()">Stop</button>
+  <button class="btn ghost" id="downloadProcessed" disabled onclick="downloadProcessedWav()">Save Echo File</button>
+ </div>
+ <button class="fe-wide fe-loop" id="feRepeat" onclick="fileEchoToggleLoop()">Repeat / Loop <span id="feLoopState">OFF</span></button>
+ <p class="fe-help">With Repeat ON the recording plays again by itself, without a gap, with the echo on. Press “Stop” to end it.</p>
+ <button class="fe-wide fe-before" id="feBeforeAfter" onclick="fileEchoToggleBeforeAfter()">Before / After <span id="feBeforeState">After</span></button>
+ <p class="fe-help">One tap switches between the original (no echo) and the echo sound. The position stays the same, only the sound changes.</p>
+ <div class="fe-status" id="fileEchoStatus">Select a file to begin.</div>
+ <button class="fe-wide fe-share" id="feShare" onclick="fileEchoShare()">Send on WhatsApp</button>
+ <a class="fe-settings" href="#dd6Main" onclick="openFxDD6();return false;">Open Mic / Speaker settings</a>
+ <audio id="filePreview" controls style="width:100%;margin:12px 0"></audio>
+</section><section class="panel" id="performancePanel"><h2>05 / PERFORMANCE & PRESET SHARE</h2><div class="twocol"><button class="btn ghost" onclick="shareCurrentPreset()">EXPORT PRESET CODE</button><button class="btn ghost" onclick="importPresetCode()">IMPORT PRESET CODE</button></div><button class="btn full" style="margin-top:10px" id="performanceLock" onclick="togglePerformanceLock()">🔒 LOCK LIVE CONTROLS</button><p class="tiny" id="lockStatus">Long-performance protection prevents accidental control changes while performing.</p></section><section class="panel"><h2>06 / NATIVE MICROPHONE & OUTPUT</h2><p class="help">Native Android AudioRecord captures your phone, USB, or supported Bluetooth microphone. Android—not the HTML browser—opens the mic.</p><label>SELECT INPUT MICROPHONE</label><select id="device"><option value="default">Android default microphone</option></select><div class="twocol"><button class="btn ghost" onclick="refreshDevices()">↻ REFRESH MIC LIST</button><button class="btn ghost" onclick="startMic()">🎙 START NATIVE MIC</button><button class="btn ghost" onclick="grantBluetooth()">BLUETOOTH PERMISSION</button><button class="btn ghost" onclick="stopMic()">STOP MIC</button></div><div style="height:11px"></div><div class="toggle"><input id="monitor" type="checkbox"/><span>LIVE monitoring into speaker/earbuds (OFF recommended for recording; Bluetooth can delay)</span></div>
 <div id="mobileWiredTestRow" style="display:none"><div class="toggle"><input id="mobileWiredDryTest" type="checkbox"/><span>⚡ WIRED DRY LATENCY TEST: Phone/connected mic with all DD-8 repeats temporarily bypassed.</span></div><p class="tiny">Use wired headphones/mixer at LOW volume; never monitor near a loud PA speaker. Switch OFF to hear presets again. Does not change saved presets.</p><div id="mobileWiredTestStatus" class="status">Connect wired output, turn LIVE monitoring ON, then start MIC.</div></div>
 <div class="line"></div><label>INPUT METER</label><div class="bar"><b id="meter"></b></div><div class="row" style="justify-content:space-between;margin-top:8px"><span class="tiny" id="meterNum">-∞ dBFS</span><span class="tiny" id="nativeStatus">MIC OFF</span></div><div style="height:14px"></div><label>VOCAL NOISE REDUCTION</label>
 <select id="noiseReduction"><option value="0">OFF — Original Sound</option><option value="1">LIGHT — Natural Voice</option><option value="2" selected>BALANCED — Recommended</option><option value="3">STRONG — Loud Background Noise</option></select>
@@ -879,4 +942,44 @@ id('device').addEventListener('change',stageConnectionStatus);
 function openFileEchoDD6(){openCategory('mobile');document.getElementById('fileEchoPanel').scrollIntoView({behavior:'smooth',block:'start'});}
 function openFxDD6(){openCategory('mobile');document.getElementById('fxPanel').scrollIntoView({behavior:'smooth',block:'start'});}
 
+</script><script id="file-echo-reference-behavior">
+(function(){
+ const $=id=>document.getElementById(id), audio=$('filePreview'), input=$('audioFile');
+ let originalUrl=null,processedUrl=null,showAfter=true,repeat=false;
+ const status=(msg,clip=false)=>{const el=$('fileEchoStatus');if(!el)return;el.textContent=msg;el.classList.toggle('clipping',!!clip);};
+ input.addEventListener('change',()=>{
+  const file=input.files&&input.files[0];if(!file)return;
+  if(originalUrl)URL.revokeObjectURL(originalUrl);
+  originalUrl=URL.createObjectURL(file);showAfter=false;audio.loop=repeat;audio.src=originalUrl;
+  $('feFilename').textContent=file.name+' ('+Math.floor((file.size||0)/1024)+' KB)';
+  $('feBeforeState').textContent='Before';$('downloadProcessed').disabled=true;
+  status('File loaded. Process Echo to create the effected version.');
+ });
+ $('feFileLabel');
+ const choose=$('audioFile'),label=document.querySelector('#fileEchoPanel .fe-file-label');
+ label.addEventListener('click',()=>choose.click());
+ window.fileEchoStop=function(){audio.pause();audio.currentTime=0;status('Playback stopped.');};
+ window.fileEchoToggleLoop=function(){repeat=!repeat;audio.loop=repeat;$('feLoopState').textContent=repeat?'ON':'OFF';$('feRepeat').classList.toggle('active',repeat);status(repeat?'Repeat is ON. Playback will loop continuously.':'Repeat is OFF.');};
+ window.fileEchoToggleBeforeAfter=function(){
+  if(!originalUrl){status('Choose a file first.');return;}
+  if(!window.processedWavBlob&&!processedWavBlob){status('Process Echo first to create the After version.');return;}
+  showAfter=!showAfter;
+  const blob=window.processedWavBlob||processedWavBlob;
+  if(processedUrl)URL.revokeObjectURL(processedUrl);processedUrl=URL.createObjectURL(blob);
+  const pos=audio.currentTime,playing=!audio.paused;
+  audio.src=showAfter?processedUrl:originalUrl;audio.loop=repeat;
+  audio.addEventListener('loadedmetadata',function restore(){audio.removeEventListener('loadedmetadata',restore);try{audio.currentTime=Math.min(pos,audio.duration||pos);}catch(e){}if(playing)audio.play().catch(()=>{});});
+  $('feBeforeState').textContent=showAfter?'After':'Before';
+  status(showAfter?'Playing with echo…':'Playing original (no echo)…');
+ };
+ window.fileEchoShare=async function(){
+  const blob=processedWavBlob;if(!blob){status('Process Echo and save the echo file first.');return;}
+  try{const file=new File([blob],(input.files[0]?.name||'naat')+'_Echo.wav',{type:'audio/wav'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:'Naat Studio PRO Echo'});status('Choose WhatsApp in the Android share sheet.');}else{status('Your Android WebView does not support file sharing. Save the Echo File, then attach it in WhatsApp.');}}
+  catch(e){if(e&&e.name!=='AbortError')status('Share cancelled or unavailable. Save the Echo File and attach it in WhatsApp.');}
+ };
+ const originalRender=window.renderFileEcho;
+ if(typeof originalRender==='function'){
+  window.renderFileEcho=async function(){await originalRender();if(processedWavBlob){showAfter=true;if(processedUrl)URL.revokeObjectURL(processedUrl);processedUrl=URL.createObjectURL(processedWavBlob);$('feBeforeState').textContent='After';$('feFilename').textContent=(input.files[0]?.name||'Audio file')+' • Echo ready';const level=+( $('level')?.value||0),fb=+( $('fb')?.value||0);if(level>85||fb>80)status('Potential clipping: reduce Echo Level or Feedback, or lower source volume.',true);else status('Processed with echo. Press Play to listen, then Save Echo File.');}}
+ }
+})();
 </script></body></html>
