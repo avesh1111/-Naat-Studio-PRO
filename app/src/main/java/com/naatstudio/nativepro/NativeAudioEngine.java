@@ -95,6 +95,8 @@ public final class NativeAudioEngine {
     private int writeIndex = 0, reverseIndex = 0;
     private boolean reverseFilled = false;
     private float lowpass = 0, inputPrev = 0, highpass = 0, envelope = 0;
+    // Split the processed signal into centered dry and panned wet components for stereo ping-pong.
+    private float lastDryComponent = 0f, lastWetComponent = 0f;
     private double phase = 0, glitchMs = 55, glitchClock = 0;
     private float[] hallA = new float[0], hallB = new float[0], hallC = new float[0];
     private int hallPosA = 0, hallPosB = 0, hallPosC = 0;
@@ -460,7 +462,7 @@ public final class NativeAudioEngine {
             // This lets a user rehearse/record with the phone mic and no PA
             // output without accidentally feeding the phone loudspeaker.
             if (doMonitor) {
-            int trackMin = AudioTrack.getMinBufferSize(sampleRate, mehfilMode ? AudioFormat.CHANNEL_OUT_STEREO : AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
+            int trackMin = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
             if (trackMin <= 0) trackMin = 8192;
             // BT A2DP may internally buffer hundreds of milliseconds; this minimizes app-side buffering.
             // Two minimum buffers for Bluetooth to avoid non-blocking starvation.
@@ -478,7 +480,7 @@ public final class NativeAudioEngine {
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                     .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                         .setSampleRate(sampleRate)
-                        .setChannelMask(mehfilMode ? AudioFormat.CHANNEL_OUT_STEREO : AudioFormat.CHANNEL_OUT_MONO).build())
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build())
                     .setTransferMode(AudioTrack.MODE_STREAM)
                     .setBufferSizeInBytes(trackBytes);
                 if (lowLatencyPath && attempt == 0)
@@ -755,7 +757,13 @@ public final class NativeAudioEngine {
             hallPosC = (hallPosC + 1) % hallC.length;
             combined = combined * (1-(float)reverbMix) + (a + b + c) * (float)reverbMix;
         }
-        return (float) Math.tanh(combined * 1.3);
+        float finalOutput = (float)Math.tanh(combined * 1.3);
+        if (bypass) { lastDryComponent = finalOutput; lastWetComponent = 0f; }
+        else {
+            lastDryComponent = (float)Math.tanh(clean * .78 * 1.3);
+            lastWetComponent = finalOutput - lastDryComponent;
+        }
+        return finalOutput;
     }
     private void processStream() {
         // Apply actual Android audio scheduling priority to the processing thread.
@@ -765,7 +773,7 @@ public final class NativeAudioEngine {
         // 256 mono samples = ~5.3 ms at 48 kHz. Use small blocks for monitored USB/wired
         // live audio as well as Fast Live Bluetooth; 1024 for non-live/legacy paths.
         final int chunkSamples = monitor ? 256 : 1024;
-        short[] pcmIn = new short[chunkSamples], pcmOut = new short[chunkSamples];
+        short[] pcmIn = new short[chunkSamples], pcmOut = new short[chunkSamples * 2];
         ByteBuffer chunk = ByteBuffer.allocate(chunkSamples * 2).order(ByteOrder.LITTLE_ENDIAN);
         int tick = 0;
         long liveDiagFrames = 0;
@@ -837,7 +845,18 @@ public final class NativeAudioEngine {
                             ? original * (stageVocalOnly ? (float)vocalVolume : 1f)
                             : process(original) * (stageVocalOnly ? (float)vocalVolume : 1f);
                         short processed = (short)(clamp(affected, -1, 1) * 32767);
-                        pcmOut[i] = (short)(clamp(affected * master, -1, 1) * 32767);
+                        float left = affected * (float)master, right = left;
+                        boolean dryRoute = (bluetoothPlayback && bluetoothDryTest) ||
+                            (!bluetoothPlayback && wiredDryTest && monitor);
+                        if (pingPongEnabled && !bypass && !dryRoute) {
+                            float dry = lastDryComponent * (float)master;
+                            float wet = lastWetComponent * (float)master;
+                            double tapPhase = (phase * 1000.0 / Math.max(1, delayMs)) % 2.0;
+                            left = dry * .70710678f + (tapPhase < 1.0 ? wet : 0f);
+                            right = dry * .70710678f + (tapPhase >= 1.0 ? wet : 0f);
+                        }
+                        pcmOut[i * 2] = (short)(clamp(left, -1, 1) * 32767);
+                        pcmOut[i * 2 + 1] = (short)(clamp(right, -1, 1) * 32767);
                         chunk.putShort(recordRaw ? pcmIn[i] : processed);
                         vocalPeak = Math.max(vocalPeak, Math.abs(original));
                     }
@@ -846,15 +865,16 @@ public final class NativeAudioEngine {
                     // Non-blocking BT prioritizes fresh live audio over ever-growing
                     // software backlogs. Short writes are counted (not silently hidden)
                     // and measured against the device's playback queue.
+                    int outputSamples = mehfil ? valid : valid * 2;
                     int written = bluetoothPlayback
-                        ? output.write(pcmOut, 0, valid, AudioTrack.WRITE_NON_BLOCKING)
-                        : output.write(pcmOut, 0, valid, AudioTrack.WRITE_BLOCKING);
+                        ? output.write(pcmOut, 0, outputSamples, AudioTrack.WRITE_NON_BLOCKING)
+                        : output.write(pcmOut, 0, outputSamples, AudioTrack.WRITE_BLOCKING);
                     if (written < 0) {
                         emit("error", "Audio output write failed (" + written + "). Reconnect the speaker and restart Live.");
                         break;
                     }
-                    if (written > 0) monitorFramesWritten += written / (mehfil ? 2 : 1);
-                    if (bluetoothPlayback && written < valid) outputDrops++;
+                    if (written > 0) monitorFramesWritten += written / 2;
+                    if (bluetoothPlayback && written < outputSamples) outputDrops++;
                     // Output routing changes are handled via AudioRouting listener,
                     // never by Binder calls on this audio processing thread.
                 }
