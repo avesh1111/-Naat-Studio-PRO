@@ -54,3 +54,12 @@ The debug APK appears at `app/build/outputs/apk/debug/app-debug.apk` and can be 
 - `app/src/main/java/com/naatstudio/nativepro/NativeAudioEngine.java`: Android `AudioRecord` capture, effects processing, WAV recording and BT input selection.
 - `app/src/main/assets/index.html`: local premium interface and five channel presets.
 - `.github/workflows/build-apk.yml`: build APK in GitHub Actions using Android SDK.
+
+
+## Digital Delay MAX-style upgrade (feature branch)
+
+This feature branch includes an expanded Digital Delay panel inside Naat Studio PRO: E.LEVEL, FEEDBACK, TIME, MODULATE, live HOLD, Mic Boost and Output Boost, five-band EQ (80 Hz / 250 Hz / 1 kHz / 4 kHz / 10 kHz), and four named Naat starter presets. Existing File Echo, before/after preview, WAV export/share, Tap Tempo, Loop, Ping-Pong and Bypass controls remain part of the project.
+
+The named presets are starting points and must be tuned by ear. Native live mic processing remains mono duplicated to the stereo output; true stereo live ping-pong and physical latency/sound checks remain outstanding. File Echo's offline stereo WAV path has stereo ping-pong processing. Video-file audio extraction and full multilingual UI localization are not yet implemented. Build success only confirms compilation, not real-device audio performance.
+
+The feature branch is intentionally separate. Do not merge into `main` until the APK has been installed and tested with the user's phone, audio interface/mixer and PA system.
