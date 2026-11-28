@@ -16,6 +16,10 @@ import android.media.AudioDeviceInfo;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
+import android.net.Uri;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -27,6 +31,8 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final int REQUEST_MIC = 403;
     private WebView web;
+    private static final int REQUEST_FILE_PICKER = 405;
+    private ValueCallback<Uri[]> fileChooserCallback;
     private NativeAudioEngine engine;
     private LiveAudioService liveService;
     private boolean serviceBound = false;
@@ -86,7 +92,26 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMediaPlaybackRequiresUserGesture(true);
-        web.setWebChromeClient(new android.webkit.WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileChooserCallback != null) fileChooserCallback.onReceiveValue(null);
+                fileChooserCallback = callback;
+                try {
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*"});
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false);
+                    startActivityForResult(intent, REQUEST_FILE_PICKER);
+                    return true;
+                } catch (Exception e) {
+                    fileChooserCallback = null;
+                    callback.onReceiveValue(null);
+                    postEvent("error", "Unable to open audio file picker: " + e.getMessage());
+                    return false;
+                }
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
@@ -152,7 +177,31 @@ public class MainActivity extends Activity {
             else postEvent("error", "Nearby devices permission denied. Bluetooth output is unavailable.");
         }
     }
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_FILE_PICKER) {
+            if (fileChooserCallback != null) {
+                Uri[] result = null;
+                if (resultCode == Activity.RESULT_OK && data != null) {
+                    if (data.getClipData() != null) {
+                        int count = data.getClipData().getItemCount();
+                        result = new Uri[count];
+                        for (int i = 0; i < count; i++) result[i] = data.getClipData().getItemAt(i).getUri();
+                    } else if (data.getData() != null) {
+                        result = new Uri[]{data.getData()};
+                    }
+                }
+                fileChooserCallback.onReceiveValue(result);
+                fileChooserCallback = null;
+            }
+            return;
+        }
+    }
     @Override protected void onDestroy() {
+        if (fileChooserCallback != null) {
+            fileChooserCallback.onReceiveValue(null);
+            fileChooserCallback = null;
+        }
         AudioManager devices = getSystemService(AudioManager.class);
         if (devices != null) devices.unregisterAudioDeviceCallback(deviceListener);
         if (liveService != null) liveService.clearUiListener();
