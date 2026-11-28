@@ -291,7 +291,9 @@ select,input[type=text],input[type=email],input[type=tel],input[type=date],texta
  <input id="audioFile" type="file" accept="audio/*,video/*" aria-label="Choose audio or video file">
  <div class="fe-filename" id="feFilename">No file selected</div>
  <div class="fe-two">
-  <button class="btn red" id="feStop" onclick="fileEchoStop()">Stop</button>
+  <button class="btn ghost" id="fePlay" onclick="fileEchoPlay()">▶ Play</button>
+  <button class="btn red" id="feStop" onclick="fileEchoStop()">■ Stop</button>
+  <button class="btn ghost" id="feProcess" onclick="renderFileEcho()">✨ Process Echo</button>
   <button class="btn ghost" id="downloadProcessed" disabled onclick="downloadProcessedWav()">Save Echo File</button>
  </div>
  <button class="fe-wide fe-loop" id="feRepeat" onclick="fileEchoToggleLoop()">Repeat / Loop <span id="feLoopState">OFF</span></button>
@@ -1048,4 +1050,22 @@ window.toggleDD6Ping=function(){const p=document.querySelector('#dd6Main [data-d
 let dd6LoopIsRecording=false;
 window.dd6LoopAction=function(){if(typeof loop!=='function')return;loop(dd6LoopIsRecording?'stop':'rec');dd6LoopIsRecording=!dd6LoopIsRecording;const b=document.querySelector('#dd6Main .dd6-refrow button[onclick="dd6LoopAction()"]');if(b)b.textContent=dd6LoopIsRecording?'STOP':'LOOP';};
 document.addEventListener('DOMContentLoaded',function(){const sel=document.querySelector('#dd6Main [data-dd6-delaytype]');if(sel)document.querySelectorAll('#dd6Main [data-dd6-typebtn]').forEach(b=>b.classList.toggle('active',b.dataset.dd6Typebtn===sel.value));const ping=document.querySelector('#dd6Main [data-dd6-ping]');if(ping){const l=document.getElementById('dd6PingLabel');if(l)l.textContent=ping.checked?'(ON)':'(OFF)';}});
+</script><script id="file-echo-explicit-transport-fix">
+(function(){
+ const $=id=>document.getElementById(id), audio=$('filePreview');
+ function setPlayLabel(){const b=$('fePlay');if(b)b.textContent=audio&&!audio.paused?'Ⅱ Pause':'▶ Play';}
+ window.fileEchoPlay=async function(){
+  if(!$('audioFile').files||!$('audioFile').files[0]){$('fileEchoStatus').textContent='Choose an audio file first.';return;}
+  try{
+   if(audio.paused){await audio.play();$('fileEchoStatus').textContent=window.liveFileOfflinePreview?'Playing processed echo preview.':'Playing original audio with live FX controls.';}
+   else{audio.pause();$('fileEchoStatus').textContent='Playback paused.';}
+  }catch(e){$('fileEchoStatus').textContent='Playback could not start. Check that this audio format is supported, then choose another file.';}
+  setPlayLabel();
+ };
+ window.fileEchoStop=function(){if(audio){audio.pause();try{audio.currentTime=0;}catch(e){}}setPlayLabel();$('fileEchoStatus').textContent='Playback stopped.';};
+ audio.addEventListener('play',setPlayLabel);audio.addEventListener('pause',setPlayLabel);audio.addEventListener('ended',setPlayLabel);
+ $('audioFile').addEventListener('change',()=>{if($('fePlay'))$('fePlay').textContent='▶ Play';if($('downloadProcessed'))$('downloadProcessed').disabled=true;if($('feProcess'))$('feProcess').disabled=false;});
+ const oldRender=window.renderFileEcho;
+ $('feProcess').addEventListener('click',()=>{if(!$('audioFile').files||!$('audioFile').files[0]){$('fileEchoStatus').textContent='Choose an audio file first.';}});
+})();
 </script></body></html>
