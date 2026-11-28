@@ -2,7 +2,7 @@ name: Build Native Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/digital-delay-max-reference-ui]
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -56,13 +56,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3 4 5; do
-            git fetch origin main
-            git checkout -B build-report origin/main
+            git fetch origin "$GITHUB_REF_NAME"
+            git checkout -B build-report "origin/$GITHUB_REF_NAME"
             cp /tmp/naat-build-result.txt BUILD-RESULT.txt
             printf '{"run_id":%s,"commit":"%s","success":%s,"artifact":"NaatStudioPRO-native-debug-apk"}\n' "${{ github.run_id }}" "${{ github.sha }}" "${{ steps.compile.outputs.code == '0' && 'true' || 'false' }}" > BUILD-STATUS.json
             git add BUILD-STATUS.json BUILD-RESULT.txt
             git commit -m "chore: publish native APK build report [skip ci]" || exit 0
-            if git push origin HEAD:main; then exit 0; fi
+            if git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
             sleep 3
           done
           exit 1
