@@ -34,6 +34,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      - name: Validate embedded Web UI JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          html=open('app/src/main/assets/index.html',encoding='utf-8').read()
+          match=re.search(r'<script>([\\s\\S]*?)</script>',html)
+          if not match: raise SystemExit('Main JavaScript block not found')
+          open('/tmp/naat-ui.js','w',encoding='utf-8').write(match.group(1))
+          PY
+          node --check /tmp/naat-ui.js
       - name: Build APK and capture compiler errors
         id: compile
         run: |
