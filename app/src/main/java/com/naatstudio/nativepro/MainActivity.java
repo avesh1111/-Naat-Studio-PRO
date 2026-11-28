@@ -222,7 +222,7 @@ public class MainActivity extends Activity {
                 JSONObject o = new JSONObject(json);
                 JSONArray a = o.optJSONArray("eq"); int[] eq = new int[5];
                 if (a != null && a.length() == 5) for (int i=0;i<5;i++) eq[i]=a.optInt(i,0);
-                engine.setAdvancedFx(o.optBoolean("dual",false),o.optInt("secondMs",620),o.optDouble("secondLevel",.35),o.optBoolean("pingPong",false),o.optDouble("compressor",.25),eq);
+                engine.setAdvancedFx(o.optBoolean("dual",false),o.optInt("secondMs",620),o.optDouble("secondLevel",.35),o.optBoolean("pingPong",false),o.optDouble("compressor",.25),eq,o.optDouble("reverbMix",.18),o.optDouble("reverbSize",.5));
             } catch (Exception ignored) { }
         }
         @JavascriptInterface public String microphones() { return engine == null ? "[]" : engine.microphones().toString(); }
