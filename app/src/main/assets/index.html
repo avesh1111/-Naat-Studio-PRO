@@ -726,19 +726,22 @@ async function renderFileEcho(){
   comp.connect(delayA);comp.connect(delayB);delayA.connect(tapA);tapA.connect(panA);panA.connect(offline.destination);delayB.connect(tapB);tapB.connect(panB);panB.connect(offline.destination);
   const fbA=offline.createGain(),fbB=offline.createGain();
   fbA.gain.value=feedback;fbB.gain.value=feedback;
-  // Mode-specific feedback tone and modulation (rendered offline, deterministic audio).
-  if(['ANALOG','TAPE','WARM'].includes(selectedMode)){
-   const toneA=offline.createBiquadFilter(),toneB=offline.createBiquadFilter();toneA.type=toneB.type='lowpass';
+  // Mode-specific feedback tone and modulation (rendered offline).
+  const toneMode=['ANALOG','TAPE','WARM'].includes(selectedMode);
+  let toneA=null,toneB=null;
+  if(toneMode){
+   toneA=offline.createBiquadFilter();toneB=offline.createBiquadFilter();toneA.type=toneB.type='lowpass';
    toneA.frequency.value=selectedMode==='WARM'?4200:selectedMode==='TAPE'?5200:6800;toneB.frequency.value=toneA.frequency.value;
-   delayA.connect(toneA);toneA.connect(fbA);delayB.connect(toneB);toneB.connect(fbB);
   }
   if(['MOD','WARP'].includes(selectedMode)){
    const lfo=offline.createOscillator(),depth=offline.createGain();lfo.frequency.value=selectedMode==='WARP'?3.7:0.55;depth.gain.value=selectedMode==='WARP'?.012:.004;
    lfo.connect(depth);depth.connect(delayA.delayTime);depth.connect(delayB.delayTime);lfo.start(0);lfo.stop(Math.max(1,sourceBuffer.duration+6));
   }
   if(selectedMode==='SHIM')src.playbackRate.value=1.5;
-  if(advanced.pingPong){delayA.connect(fbA);fbA.connect(delayB);delayB.connect(fbB);fbB.connect(delayA);}
-  else {delayA.connect(fbA);fbA.connect(delayA);delayB.connect(fbB);fbB.connect(delayB);}
+  const loopA=toneA||delayA,loopB=toneB||delayB;
+  delayA.connect(loopA);delayB.connect(loopB);
+  if(advanced.pingPong){loopA.connect(fbA);fbA.connect(delayB);loopB.connect(fbB);fbB.connect(delayA);}
+  else {loopA.connect(fbA);fbA.connect(delayA);loopB.connect(fbB);fbB.connect(delayB);}
   // Lightweight room tail using three short, damped reflections.
   const rvMix=Math.max(0,Math.min(.7,(+id('rvMix').value/100)+(selectedMode==='+RV'?.22:0))),rvSize=Math.max(0,Math.min(1,+id('rvSize').value/100));
   if(id('hallEnabled').checked||rvMix>.01){
