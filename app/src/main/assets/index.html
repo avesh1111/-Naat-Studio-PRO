@@ -59,9 +59,77 @@ body{background:#061426;color:#e7f7ff;padding-bottom:105px}main{padding:10px}hea
 .catPhoto.pMic{background-position:0% 100%!important}
 .catPhoto.pEarbuds{background-position:50% 100%!important}
 .catPhoto.pMobile{background-position:100% 100%!important}
-</style></head><body>
+</style>
+<style id="dd6-reference-redesign">
+/* DD-6 / Digital Delay Max style: compact pedal-first interface */
+#categoryHome{display:none!important}
+#dd6Main{display:block;margin:0 0 90px}
+#dd6Main .dd6-top{display:flex;align-items:center;justify-content:space-between;padding:10px 4px 15px}
+#dd6Main .dd6-brand{font-size:14px;letter-spacing:.13em;font-weight:900;color:#f4f4f4}
+#dd6Main .dd6-brand em{font-style:normal;color:#38caff}
+#dd6Main .dd6-top small{display:block;color:#8f9aa7;font-size:9px;letter-spacing:.13em;margin-top:4px}
+#dd6Main .dd6-menu{border:1px solid #39434d;background:#161b22;color:#dce8f4;border-radius:12px;padding:9px 13px;font-size:20px}
+#dd6Main .dd6-pedal{background:linear-gradient(155deg,#30343a,#171a1f 44%,#24282e);border:2px solid #090b0e;border-radius:24px;padding:13px;box-shadow:0 12px 30px #000a,inset 0 1px 1px #ffffff40}
+#dd6Main .dd6-screen{border:1px solid #3d4d58;border-radius:14px;background:linear-gradient(135deg,#08131c,#101e29);padding:14px 12px;margin-bottom:12px}
+#dd6Main .dd6-screenhead{display:flex;justify-content:space-between;align-items:center;color:#aab9c6;font-size:10px;letter-spacing:.14em}
+#dd6Main .dd6-screenhead b{color:#50d9ff;font-size:11px}
+#dd6Main .dd6-digital{font:800 32px ui-monospace,monospace;letter-spacing:.04em;color:#5ee2ff;text-shadow:0 0 13px #00aaff60;margin:8px 0 3px}
+#dd6Main .dd6-screenfoot{display:flex;justify-content:space-between;color:#9aabb9;font-size:10px}
+#dd6Main .dd6-knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0 13px}
+#dd6Main .dd6-control{min-width:0;text-align:center;background:linear-gradient(150deg,#252b32,#11151a);border:1px solid #454b50;border-radius:13px;padding:10px 4px 7px}
+#dd6Main .dd6-knob{width:53px;height:53px;margin:0 auto 8px;border-radius:50%;border:5px solid #090c10;background:radial-gradient(circle at 30% 25%,#687580,#252c34 50%,#0a0e13 75%);box-shadow:0 4px 7px #000b,inset 0 1px 2px #ffffff35;position:relative}
+#dd6Main .dd6-knob:before{content:"";position:absolute;top:3px;left:50%;width:3px;height:13px;background:#4cdfff;border-radius:3px;transform:translateX(-50%)}
+#dd6Main .dd6-control label{display:block;font-size:9px;letter-spacing:.04em;color:#d2d9df;min-height:22px}
+#dd6Main .dd6-control output{display:block;color:#4edcff;font-size:11px;font-weight:800;margin:4px 0}
+#dd6Main .dd6-control input{width:100%;margin:3px 0 0;accent-color:#45d6ff}
+#dd6Main .dd6-mode{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#dd6Main .dd6-mode select{margin:0;background:#111820;border:1px solid #59636d;color:#eaf7ff;padding:12px;border-radius:12px;font-size:12px}
+#dd6Main .dd6-dual{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;margin:10px 0;background:#12171d;border:1px solid #46515c;border-radius:12px;color:#d9e5ed;font-size:11px}
+#dd6Main .dd6-dual input{width:20px;height:20px;accent-color:#35caff}
+#dd6Main .dd6-foot{display:flex;align-items:center;justify-content:center;gap:15px;padding:13px 0 3px}
+#dd6Main .dd6-foot .dd6-bypass{width:78px;height:78px;border-radius:50%;border:8px solid #0c0e11;background:radial-gradient(circle at 32% 25%,#e9edf0,#8d969d 48%,#343a40 78%);box-shadow:0 6px 10px #000b,inset 0 2px 4px #fff8}
+#dd6Main .dd6-foot .dd6-bypass.active{box-shadow:0 0 0 2px #2fd5ff,0 0 18px #18baff80,inset 0 2px 4px #fff8}
+#dd6Main .dd6-led{width:12px;height:12px;border-radius:50%;background:#6d2224;box-shadow:0 0 5px #6d2224}
+#dd6Main .dd6-led.on{background:#ff4c42;box-shadow:0 0 12px #ff4c42}
+#dd6Main .dd6-footstatus{font-size:11px;letter-spacing:.12em;color:#cbd7df;font-weight:900}
+#dd6Main .dd6-tap{width:100%;margin-top:12px;border-radius:13px;background:linear-gradient(145deg,#f2f2f2,#b7c0c8);border:1px solid #fff;color:#111820;font-weight:900;padding:15px;font-size:13px}
+#dd6Main .dd6-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+#dd6Main .dd6-action{min-height:67px;border:1px solid #3c718f;border-radius:14px;background:linear-gradient(145deg,#1c3b52,#0d1d2c);color:#eaf8ff;text-align:left;padding:12px;font-size:20px}
+#dd6Main .dd6-action b{display:block;font-size:12px;letter-spacing:.07em;margin-top:5px}
+#dd6Main .dd6-action small{display:block;font-size:10px;color:#a8c2d2;margin-top:3px}
+#dd6Main .dd6-action:active{transform:scale(.98)}
+#dd6Main .dd6-presetstrip{display:flex;gap:6px;overflow:auto;margin:12px 0}
+#dd6Main .dd6-presetstrip button{flex:0 0 54px;padding:9px 3px;border:1px solid #3e6177;border-radius:10px;background:#111b25;color:#cdeaff;font-size:10px}
+#dd6Main .dd6-presetstrip button.active{background:#087eb2;border-color:#56dcff;color:#fff}
+@media(max-width:360px){#dd6Main .dd6-knob{width:44px;height:44px}#dd6Main .dd6-control label{font-size:8px}#dd6Main .dd6-digital{font-size:28px}}
+</style>
+</head><body>
 <main>
 <header id="luxHeader"><div class="topnav"><button onclick="showSettings()" aria-label="Menu">☰</button><button onclick="showProfile()" aria-label="My Profile">♙</button></div><div class="mark">PROFESSIONAL VOCAL FX STUDIO</div><h1>NAAT STUDIO <span style="color:#02dcf7">PRO</span></h1><div class="sub">Professional Vocal FX Studio</div><div class="mosqueWave" aria-hidden="true">☾</div><div class="heroChannels" id="heroChannels"></div></header>
+
+<section id="dd6Main" aria-label="Digital Delay Max pedal interface">
+ <div class="dd6-top"><div><div class="dd6-brand">NAAT STUDIO <em>PRO</em></div><small>DIGITAL DELAY • VOCAL FX</small></div><button class="dd6-menu" onclick="showSettings()" aria-label="Settings">☰</button></div>
+ <div class="dd6-pedal">
+  <div class="dd6-screen"><div class="dd6-screenhead"><span>DIGITAL DELAY</span><b id="dd6FxState">FX ON</b></div><div class="dd6-digital" id="dd6TimeRead">380 ms</div><div class="dd6-screenfoot"><span id="dd6ModeRead">STANDARD • SINGLE</span><span id="dd6BpmRead">TAP: -- BPM</span></div></div>
+  <div class="dd6-knobs">
+   <div class="dd6-control"><div class="dd6-knob"></div><label>E.LEVEL</label><output id="dd6LevelVal">60%</output><input type="range" min="0" max="100" value="60" data-dd6-target="level" aria-label="Echo level"></div>
+   <div class="dd6-control"><div class="dd6-knob"></div><label>FEEDBACK</label><output id="dd6FbVal">25%</output><input type="range" min="0" max="94" value="25" data-dd6-target="fb" aria-label="Feedback"></div>
+   <div class="dd6-control"><div class="dd6-knob"></div><label>TIME</label><output id="dd6TimeVal">380 ms</output><input type="range" min="20" max="2000" step="10" value="380" data-dd6-target="time" aria-label="Delay time"></div>
+   <div class="dd6-control"><div class="dd6-knob"></div><label>2ND LEVEL</label><output id="dd6SecondVal">35%</output><input type="range" min="0" max="100" value="35" data-dd6-target="secondLevel" aria-label="Second delay level"></div>
+  </div>
+  <div class="dd6-mode"><select data-dd6-mode aria-label="Delay mode"><option>LOOP</option><option>ANALOG</option><option>STANDARD</option><option>TAPE</option><option>WARM</option><option>REVERSE</option><option>+RV</option><option>SHIM</option><option>MOD</option><option>WARP</option><option>GLT</option></select><select data-dd6-delaytype aria-label="Single or dual delay"><option value="single">SINGLE DELAY</option><option value="dual">DUAL DELAY</option></select></div>
+  <label class="dd6-dual"><span>STEREO PING-PONG / DUAL TAP</span><input type="checkbox" data-dd6-ping aria-label="Ping pong delay"></label>
+  <div class="dd6-foot"><span class="dd6-led on" id="dd6Led"></span><button class="dd6-bypass active" id="dd6Bypass" onclick="toggleBypass()" aria-label="FX bypass"></button><span class="dd6-footstatus" id="dd6BypassText">FX ON<br><small>FOOTSWITCH</small></span></div>
+ </div>
+ <button class="dd6-tap" onclick="tapTempo()">♩　TAP TEMPO　 <span id="dd6TapBpm">-- BPM</span></button>
+ <div class="dd6-actions">
+  <button class="dd6-action" onclick="openCategory('mobile')">🎙<b>LIVE MIC</b><small>Vocal effects & monitoring</small></button>
+  <button class="dd6-action" onclick="openFileEchoDD6()">♫<b>FILE ECHO</b><small>Process audio & export WAV</small></button>
+  <button class="dd6-action" onclick="openPresets()">▤<b>PRESETS</b><small>Load / save Naat settings</small></button>
+  <button class="dd6-action" onclick="openFxDD6()">⚙<b>FX / EQ</b><small>Dual delay, reverb, compressor</small></button>
+ </div>
+ <div class="dd6-presetstrip" id="dd6PresetStrip"></div>
+</section>
 <section id="categoryHome" class="panel"><h2>SELECT YOUR STUDIO</h2>
 <p class="catlead">Choose separate audio routing for stage, Bluetooth earbuds, or your phone microphone. Each category keeps your DD-8 presets.</p>
 <div class="catgrid"><button class="catcard liveCard" onclick="openCategory('mehfil')"><span class="catPhoto pMic"></span><span class="catemoji">🎤</span><span><strong>LIVE MEHFIL</strong><small>Mic FX + Instruments + PA Speakers</small></span></button><button class="catcard btCard" onclick="openCategory('earbuds')"><span class="catPhoto pEarbuds"></span><span class="catemoji">🎧</span><span><strong>EARBUDS STUDIO</strong><small>Phone Mic to Bluetooth Live</small></span></button><button class="catcard mobileCard" onclick="openCategory('mobile')"><span class="catPhoto pMobile"></span><span class="catemoji">🎙</span><span><strong>MOBILE MIC STUDIO</strong><small>Built-in Mic Recording + FX</small></span></button></div><div class="homeQuick"><button onclick="openPresets()">♫ <span>LIVE PRESET<strong id="homePresetName">Har Waqt Tasavvur</strong></span>⌄</button><button onclick="openPresets()">▣ <span>PRESET LIBRARY<strong>61 PRESETS + CUSTOM</strong></span>›</button></div><div class="homeFx"><h2>DD-8 FX CONTROLS</h2><div class="previewKnobs"><div>◉<small>E.LEVEL</small></div><div>◉<small>FEEDBACK</small></div><div>◉<small>TIME</small></div><div>◉<small>MODE</small></div></div><button class="btn" onclick="openCategory('mobile')">♫　OPEN STUDIO　❯</button></div></section>
@@ -246,7 +314,7 @@ function setMix(){id('micMixVal').textContent=id('micMix').value+'%';id('instMix
 function openCategory(category){
  hideProfileSettings();id('luxHeader').style.display='block';navSelect(category==='mehfil'?'mixer':'home');
  if(isRunning)stopMic(); currentCategory=category;
- id('categoryHome').style.display='none';id('studioPage').style.display='block';document.querySelector('.footer').hidden=false;
+ id('dd6Main').style.display='none';id('categoryHome').style.display='none';id('studioPage').style.display='block';document.querySelector('.footer').hidden=false;
  const m=category==='mehfil', b=category==='earbuds';
  id('bluetoothLive').style.display=b?'block':'none';
  id('mobileWiredTestRow').style.display=!m&&!b?'block':'none';
@@ -264,7 +332,7 @@ function openCategory(category){
 updateQuickAudio();window.scrollTo(0,0);
 }
 function showHome(){hideProfileSettings();id('luxHeader').style.display='block';navSelect('home');if(isRunning){if(!confirm('Stop current microphone and save any active recording before switching?'))return;stopMic();}
- currentCategory=null;continueRehearsalAfterPermission=false;updateQuickAudio();id('studioPage').style.display='none';id('categoryHome').style.display='block';document.querySelector('.footer').hidden=true;window.scrollTo(0,0);
+ currentCategory=null;continueRehearsalAfterPermission=false;updateQuickAudio();id('studioPage').style.display='none';id('categoryHome').style.display='none';id('dd6Main').style.display='block';if(window.syncDD6)window.syncDD6();document.querySelector('.footer').hidden=true;window.scrollTo(0,0);
 }
 function persist(){savePresetStorage();}
 function showStatus(message,error=false){id('status').textContent=message;id('status').className='status'+(error?' error':'');}
@@ -683,9 +751,9 @@ setMix();renderPresetLibrary();updateHeroChannels();loadProfile();navSelect('hom
 
 function navSelect(which){['home','presets','mixer','settings'].forEach(n=>{const b=id('nav'+n[0].toUpperCase()+n.slice(1));if(b)b.classList.toggle('selected',which===n);});}
 function hideProfileSettings(){id('profilePage').style.display='none';id('settingsPage').style.display='none';}
-function showProfile(){if(isRunning)stopMic();hideProfileSettings();id('luxHeader').style.display='none';id('categoryHome').style.display='none';id('studioPage').style.display='none';id('profilePage').style.display='block';document.querySelector('.footer').hidden=true;navSelect('settings');loadProfile();window.scrollTo(0,0);}
-function showSettings(){if(isRunning)stopMic();hideProfileSettings();id('luxHeader').style.display='none';id('categoryHome').style.display='none';id('studioPage').style.display='none';id('settingsPage').style.display='block';document.querySelector('.footer').hidden=true;navSelect('settings');window.scrollTo(0,0);}
-function openPresets(){hideProfileSettings();id('luxHeader').style.display='block';id('categoryHome').style.display='none';id('studioPage').style.display='block';document.querySelector('.footer').hidden=!isRunning;navSelect('presets');renderPresetLibrary();id('libraryPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+function showProfile(){if(isRunning)stopMic();hideProfileSettings();id('luxHeader').style.display='none';id('dd6Main').style.display='none';id('categoryHome').style.display='none';id('studioPage').style.display='none';id('profilePage').style.display='block';document.querySelector('.footer').hidden=true;navSelect('settings');loadProfile();window.scrollTo(0,0);}
+function showSettings(){if(isRunning)stopMic();hideProfileSettings();id('luxHeader').style.display='none';id('dd6Main').style.display='none';id('categoryHome').style.display='none';id('studioPage').style.display='none';id('settingsPage').style.display='block';document.querySelector('.footer').hidden=true;navSelect('settings');window.scrollTo(0,0);}
+function openPresets(){hideProfileSettings();id('luxHeader').style.display='block';id('dd6Main').style.display='none';id('categoryHome').style.display='none';id('studioPage').style.display='block';document.querySelector('.footer').hidden=!isRunning;navSelect('presets');renderPresetLibrary();id('libraryPanel').scrollIntoView({behavior:'smooth',block:'start'});}
 function openMixer(){openCategory('mehfil');navSelect('mixer');id('mehfilMixer').scrollIntoView({behavior:'smooth',block:'start'});}
 function updateHeroChannels(){const wrap=id('heroChannels');if(!wrap)return;wrap.innerHTML='';presets.forEach((p,i)=>{const btn=document.createElement('button');btn.type='button';btn.className=i===active?'chosen':'';btn.innerHTML='<b>≋</b>CH'+(i+1);btn.title=p.name;btn.addEventListener('click',()=>loadChannel(i));wrap.appendChild(btn);});if(id('homePresetName'))id('homePresetName').textContent=presets[active].name;}
 function saveProfile(ev){ev.preventDefault();const name=id('profileName').value.trim(),phone=id('profilePhone').value.trim(),dob=id('profileDob').value,email=id('profileEmail').value.trim();const status=id('profileSaved');if(!name||phone.length<8||phone.length>16||!dob||!email.includes('@')){status.className='status error';status.textContent='Please enter all four fields correctly.';return;}const today=new Date().toISOString().slice(0,10);if(dob>today){status.className='status error';status.textContent='Date of birth cannot be in the future.';return;}try{localStorage.setItem('naat_studio_profile_v1',JSON.stringify({name,phone,dob,email}));status.className='status';status.textContent='✓ Profile saved locally on your phone.';}catch(err){status.className='status error';status.textContent='Unable to save profile on this device.';}}
@@ -693,4 +761,42 @@ function loadProfile(){try{const p=JSON.parse(localStorage.getItem('naat_studio_
 
 id('stageOutput').addEventListener('change',stageConnectionStatus);
 id('device').addEventListener('change',stageConnectionStatus);
+
+/* DD6 reference-first home and linked control surface */
+(function(){
+ const q=(id)=>document.getElementById(id);
+ function syncDD6(){
+  const v=(id)=>q(id)?q(id).value:'';
+  const put=(id,t)=>{if(q(id))q(id).textContent=t;};
+  put('dd6LevelVal',v('level')+'%');put('dd6FbVal',v('fb')+'%');put('dd6TimeVal',v('time')+' ms');put('dd6TimeRead',v('time')+' ms');put('dd6SecondVal',v('secondLevel')+'%');
+  put('dd6ModeRead',v('mode')+' • '+(q('dualEnabled').checked?'DUAL':'SINGLE'));
+  const bpm=q('tempo')?q('tempo').textContent:'-- BPM';put('dd6BpmRead','TAP: '+bpm);put('dd6TapBpm',bpm);
+  const fxOn=!window.bypass;put('dd6FxState',fxOn?'FX ON':'BYPASS');put('dd6BypassText',(fxOn?'FX ON':'BYPASS')+'\nFOOTSWITCH');
+  if(q('dd6Bypass'))q('dd6Bypass').classList.toggle('active',fxOn);
+  if(q('dd6Led'))q('dd6Led').classList.toggle('on',fxOn);
+  if(q('dd6DelayType'))q('dd6DelayType').value=q('dualEnabled').checked?'dual':'single';
+  const m=q('dd6ModeRead');if(m)m.textContent=v('mode')+' • '+(q('dualEnabled').checked?'DUAL':'SINGLE');
+ }
+ window.syncDD6=syncDD6;
+ document.querySelectorAll('[data-dd6-target]').forEach(el=>{
+  el.addEventListener('input',()=>{const target=q(el.dataset.dd6Target);if(!target)return;target.value=el.value;target.dispatchEvent(new Event('input',{bubbles:true}));syncDD6();});
+ });
+ const mode=q('dd6Main').querySelector('[data-dd6-mode]');
+ mode.addEventListener('change',()=>{q('mode').value=mode.value;q('mode').dispatchEvent(new Event('change',{bubbles:true}));syncDD6();});
+ const dt=q('dd6Main').querySelector('[data-dd6-delaytype]');
+ dt.addEventListener('change',()=>{q('dualEnabled').checked=dt.value==='dual';q('dualEnabled').dispatchEvent(new Event('change',{bubbles:true}));syncDD6();});
+ const pp=q('dd6Main').querySelector('[data-dd6-ping]');
+ pp.addEventListener('change',()=>{q('pingPong').checked=pp.checked;q('pingPong').dispatchEvent(new Event('change',{bubbles:true}));if(q('dualEnabled'))q('dualEnabled').checked=pp.checked||dt.value==='dual';syncDD6();});
+ const strip=q('dd6PresetStrip');
+ if(strip){strip.innerHTML='';for(let i=0;i<5;i++){const b=document.createElement('button');b.textContent='CH'+(i+1);b.className=i===window.active?'active':'';b.onclick=()=>{loadChannel(i);syncDD6();};strip.appendChild(b);}}
+ const oldRefresh=window.refreshKnobs;
+ if(typeof oldRefresh==='function')window.refreshKnobs=function(){oldRefresh();syncDD6();};
+ const oldTempo=window.tapTempo;
+ if(typeof oldTempo==='function')window.tapTempo=function(){oldTempo();syncDD6();};
+ ['level','fb','time','secondLevel','mode','dualEnabled','pingPong','rvMix'].forEach(id=>{if(q(id))q(id).addEventListener('input',syncDD6);});
+ syncDD6();
+})();
+function openFileEchoDD6(){openCategory('mobile');document.getElementById('fileEchoPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+function openFxDD6(){openCategory('mobile');document.getElementById('fxPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+
 </script></body></html>
