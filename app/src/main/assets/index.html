@@ -200,6 +200,13 @@ body{background:#0b0d10!important;color:#ececf0!important}main{background:transp
 #dd6Main .dd6-presetstrip button{background:#2b2d33!important;color:#eee!important}
 #fileEchoPanel{background:#2c2d33!important;color:#f0f0f2!important}
 @media(max-width:390px){#dd6Main .dd6-refrow{grid-template-columns:1.25fr .58fr .66fr 1.15fr;gap:4px}#dd6Main .dd6-refrow strong{font-size:11px}#dd6Main .dd6-refrow button{font-size:11px;min-height:40px}}
+</style><style id="dd-max-appwide-color-cleanup">
+button{background:linear-gradient(160deg,#34363d,#222429)!important;color:#f3f3f5!important;border-color:#62656d!important}
+.btn{background:linear-gradient(180deg,#3989e5,#1b61b8)!important;color:#fff!important;border:1px solid #79b7ff!important}
+.btn.ghost{background:linear-gradient(160deg,#34363d,#222429)!important;color:#f3f3f5!important;border-color:#62656d!important}
+.btn.red{background:linear-gradient(#e34a4c,#b92d32)!important;color:#fff!important;border-color:#f08080!important}
+button.active,.tab.active{background:linear-gradient(#3989e8,#1765c0)!important;color:#fff!important;border-color:#8bc4ff!important}
+select,input[type=text],input[type=email],input[type=tel],input[type=date],textarea{border-color:#a7a092}
 </style></head><body>
 <main>
 <header id="luxHeader"><div class="topnav"><button onclick="showSettings()" aria-label="Menu">☰</button><button onclick="showProfile()" aria-label="My Profile">♙</button></div><div class="mark">PROFESSIONAL VOCAL FX STUDIO</div><h1>NAAT STUDIO <span style="color:#02dcf7">PRO</span></h1><div class="sub">Professional Vocal FX Studio</div><div class="mosqueWave" aria-hidden="true">☾</div><div class="heroChannels" id="heroChannels"></div></header>
@@ -1035,6 +1042,7 @@ function openFxDD6(){openCategory('mobile');document.getElementById('fxPanel').s
 </script><script id="dd-max-single-dual-behavior">
 window.setDD6Type=function(type){const select=document.querySelector('#dd6Main [data-dd6-delaytype]');if(!select)return;select.value=type;select.dispatchEvent(new Event('change',{bubbles:true}));document.querySelectorAll('#dd6Main [data-dd6-typebtn]').forEach(b=>b.classList.toggle('active',b.dataset.dd6Typebtn===type));};
 window.toggleDD6Ping=function(){const p=document.querySelector('#dd6Main [data-dd6-ping]');if(!p)return;p.checked=!p.checked;p.dispatchEvent(new Event('change',{bubbles:true}));const l=document.getElementById('dd6PingLabel');if(l)l.textContent=p.checked?'(ON)':'(OFF)';};
-window.dd6LoopAction=function(){if(window.loop)window.loop('toggle');};
+let dd6LoopIsRecording=false;
+window.dd6LoopAction=function(){if(typeof loop!=='function')return;loop(dd6LoopIsRecording?'stop':'rec');dd6LoopIsRecording=!dd6LoopIsRecording;const b=document.querySelector('#dd6Main .dd6-refrow button[onclick="dd6LoopAction()"]');if(b)b.textContent=dd6LoopIsRecording?'STOP':'LOOP';};
 document.addEventListener('DOMContentLoaded',function(){const sel=document.querySelector('#dd6Main [data-dd6-delaytype]');if(sel)document.querySelectorAll('#dd6Main [data-dd6-typebtn]').forEach(b=>b.classList.toggle('active',b.dataset.dd6Typebtn===sel.value));const ping=document.querySelector('#dd6Main [data-dd6-ping]');if(ping){const l=document.getElementById('dd6PingLabel');if(l)l.textContent=ping.checked?'(ON)':'(OFF)';}});
 </script></body></html>
