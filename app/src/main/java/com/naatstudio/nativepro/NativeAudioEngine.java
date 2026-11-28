@@ -81,6 +81,12 @@ public final class NativeAudioEngine {
     private volatile int delayMs = 380, gateDb = -50;
     private volatile boolean bypass = false;
     private volatile boolean hallEnabled = false;
+    // Advanced Digital Delay Max-style controls (persisted by the UI as preset data).
+    private volatile boolean dualDelayEnabled = false, pingPongEnabled = false;
+    private volatile int secondDelayMs = 620;
+    private volatile double secondDelayLevel = .35, compressorAmount = .25;
+    private volatile int[] eqDb = new int[]{0,0,0,0,0};
+    private float eqLow=0, eqLowMid=0, eqMid=0, eqHighMid=0, eqHigh=0, compEnvelope=0;
     private volatile String mode = "WARM";
     private volatile int loopState = 0; // 0 idle, 1 capture, 2 play, 3 overdub
     private float[] loop = new float[0];
@@ -119,6 +125,12 @@ public final class NativeAudioEngine {
     }
     void setWarp(boolean b) { warp = b; }
     void setHallEnabled(boolean enabled) { hallEnabled = enabled; }
+    synchronized void setAdvancedFx(boolean dual, int secondMs, double secondLevel, boolean pingPong, double comp, int[] eq) {
+        dualDelayEnabled = dual; secondDelayMs = (int)clamp(secondMs, 40, 3200);
+        secondDelayLevel = clamp(secondLevel, 0, 1); pingPongEnabled = pingPong;
+        compressorAmount = clamp(comp, 0, 1);
+        if (eq != null && eq.length == 5) for (int i=0;i<5;i++) eqDb[i]=(int)clamp(eq[i],-12,12);
+    }
     void setFastLiveMode(boolean enabled) { fastLiveMode = enabled; }
     // Direct PCM soundcheck bypasses app DSP; Android/Bluetooth transport delay still exists.
     void setBluetoothDryTest(boolean enabled) { bluetoothDryTest = enabled; }
@@ -599,8 +611,13 @@ public final class NativeAudioEngine {
         hallC = new float[(int)(sampleRate * .191)];
         hallPosA = hallPosB = hallPosC = 0;
         lowpass = inputPrev = highpass = envelope = noiseTone = 0;
+        eqLow=eqLowMid=eqMid=eqHighMid=eqHigh=compEnvelope=0;
         expanderGain = 1f;
         phase = 0; glitchClock = 0;
+    }
+    private float onePole(float state, float sample, double cutoff) {
+        float a=(float)Math.exp(-2.0*Math.PI*cutoff/sampleRate);
+        return a*state+(1-a)*sample;
     }
     private float readDelay(double timeMs) {
         int offset = (int) clamp(timeMs * sampleRate / 1000, 1, delayLine.length - 2);
@@ -638,9 +655,34 @@ public final class NativeAudioEngine {
             noiseTone = highpass;
         }
         float clean = vocal * expanderGain;
+        // Five-band vocal EQ: low-shelf and broad peaking bands built from stable one-pole splits.
+        eqLow = onePole(eqLow, clean, 180); eqLowMid = onePole(eqLowMid, clean, 450);
+        eqMid = onePole(eqMid, clean, 1200); eqHighMid = onePole(eqHighMid, clean, 3500);
+        eqHigh = onePole(eqHigh, clean, 8000);
+        float[] bands = {eqLow, eqLowMid-eqLow, eqMid-eqLowMid, eqHighMid-eqMid, clean-eqHighMid};
+        double eqSample=clean;
+        for(int b=0;b<5;b++) eqSample += bands[b]*(Math.pow(10,eqDb[b]/20.0)-1.0);
+        clean=(float)Math.tanh(eqSample);
+        // Soft vocal compressor; amount 0 is transparent, 1 is stronger leveling.
+        compEnvelope += (Math.abs(clean)>compEnvelope?.012f:.00035f)*(Math.abs(clean)-compEnvelope);
+        float compThreshold=.24f;
+        if(compressorAmount>0 && compEnvelope>compThreshold){
+            float over=compEnvelope/compThreshold;
+            float gain=(float)Math.pow(over,-compressorAmount*.62);
+            clean*=gain;
+        }
         float send = clean * (float)level;
         String m = mode;
         float delayed = readDelay(delayMs);
+        if(dualDelayEnabled){
+            float second=readDelay(secondDelayMs)*(float)secondDelayLevel;
+            if(pingPongEnabled){
+                // Mono-safe ping-pong pattern: alternate the secondary tap emphasis.
+                double beat=(phase*sampleRate/Math.max(1,delayMs))%2.0;
+                second*=beat<1.0?1.0f:.42f;
+            }
+            delayed=(float)(delayed*.72+second);
+        }
         float processed = delayed;
         float looped = 0;
         if ("LOOP".equals(m)) {
