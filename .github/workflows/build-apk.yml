@@ -2,7 +2,7 @@ name: Build Native Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/digital-delay-max-reference-ui]
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -10,6 +10,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      # Feature branch builds stay on this branch; never publish their reports to main.
       # Export the exact repository sources so the user can share an Android Studio
       # project without decompiling an APK or installing network tools.
       - name: Package Android Studio source ZIP
@@ -33,12 +34,29 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Build APK and capture compiler errors
+      - name: Validate embedded Web UI JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          html=open('app/src/main/assets/index.html',encoding='utf-8').read()
+          match=re.search(r'<script>([\s\S]*?)</script>',html)
+          if not match: raise SystemExit('Main JavaScript block not found')
+          open('/tmp/naat-ui.js','w',encoding='utf-8').write(match.group(1))
+          PY
+          node --check /tmp/naat-ui.js
+      - name: Build APK and capture compiler errors (retry Maven rate limits)
         id: compile
         run: |
           set +e
-          gradle --no-daemon :app:assembleDebug >/tmp/naat-gradle.log 2>&1
-          code=$?
+          code=1
+          for attempt in 1 2 3; do
+            gradle --no-daemon --max-workers=2 :app:assembleDebug >/tmp/naat-gradle.log 2>&1
+            code=$?
+            if [ "$code" -eq 0 ]; then break; fi
+            if ! grep -Eq '429|Too Many Requests' /tmp/naat-gradle.log; then break; fi
+            echo "Maven rate limit (HTTP 429), retry $attempt/3..."
+            sleep $((15 * attempt))
+          done
           tail -100 /tmp/naat-gradle.log
           echo "code=$code" >> "$GITHUB_OUTPUT"
           printf 'COMPILE_EXIT_CODE=%s\n' "$code" >/tmp/naat-build-result.txt
@@ -53,16 +71,17 @@ jobs:
       - name: Publish build result and run reference
         if: always()
         run: |
+          if [ ! -f /tmp/naat-build-result.txt ]; then echo 'COMPILE_EXIT_CODE=not_run' >/tmp/naat-build-result.txt; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3 4 5; do
-            git fetch origin main
-            git checkout -B build-report origin/main
+            git fetch origin "$GITHUB_REF_NAME"
+            git checkout -B build-report "origin/$GITHUB_REF_NAME"
             cp /tmp/naat-build-result.txt BUILD-RESULT.txt
             printf '{"run_id":%s,"commit":"%s","success":%s,"artifact":"NaatStudioPRO-native-debug-apk"}\n' "${{ github.run_id }}" "${{ github.sha }}" "${{ steps.compile.outputs.code == '0' && 'true' || 'false' }}" > BUILD-STATUS.json
             git add BUILD-STATUS.json BUILD-RESULT.txt
             git commit -m "chore: publish native APK build report [skip ci]" || exit 0
-            if git push origin HEAD:main; then exit 0; fi
+            if git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
             sleep 3
           done
           exit 1

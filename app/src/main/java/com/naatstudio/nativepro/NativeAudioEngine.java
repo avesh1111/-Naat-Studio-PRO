@@ -68,6 +68,7 @@ public final class NativeAudioEngine {
     private volatile boolean monitor = false;
     private volatile boolean warp = false;
     private volatile double level = .6, feedback = .25, master = .15;
+    private volatile double modulationAmount = .40, micBoostDb = 0, outputBoostDb = 0;
     private volatile double vocalVolume = .65, instrumentVolume = .55;
     private volatile boolean mehfil = false;
     private volatile boolean stageVocalOnly = false;
@@ -80,7 +81,14 @@ public final class NativeAudioEngine {
     private int wavChannels = 1;
     private volatile int delayMs = 380, gateDb = -50;
     private volatile boolean bypass = false;
+    private volatile boolean holdEnabled = false;
     private volatile boolean hallEnabled = false;
+    // Advanced Digital Delay Max-style controls (persisted by the UI as preset data).
+    private volatile boolean dualDelayEnabled = false, pingPongEnabled = false;
+    private volatile int secondDelayMs = 620;
+    private volatile double secondDelayLevel = .35, compressorAmount = .25, reverbMix = .18, reverbSize = .5;
+    private volatile int[] eqDb = new int[]{0,0,0,0,0};
+    private float eqLow=0, eqLowMid=0, eqMid=0, eqHighMid=0, eqHigh=0, compEnvelope=0;
     private volatile String mode = "WARM";
     private volatile int loopState = 0; // 0 idle, 1 capture, 2 play, 3 overdub
     private float[] loop = new float[0];
@@ -89,6 +97,8 @@ public final class NativeAudioEngine {
     private int writeIndex = 0, reverseIndex = 0;
     private boolean reverseFilled = false;
     private float lowpass = 0, inputPrev = 0, highpass = 0, envelope = 0;
+    // Split the processed signal into centered dry and panned wet components for stereo ping-pong.
+    private float lastDryComponent = 0f, lastWetComponent = 0f;
     private double phase = 0, glitchMs = 55, glitchClock = 0;
     private float[] hallA = new float[0], hallB = new float[0], hallC = new float[0];
     private int hallPosA = 0, hallPosB = 0, hallPosC = 0;
@@ -108,7 +118,7 @@ public final class NativeAudioEngine {
     void setParameters(double lev, double feed, int time, String presetMode, int gate, double vol, boolean isBypass) {
         level = clamp(lev, 0, 1.0);
         feedback = clamp(feed, 0, .94);
-        delayMs = (int) clamp(time, 20, 2000);
+        delayMs = (int) clamp(time, 20, 3200);
         if (presetMode != null) mode = presetMode.toUpperCase(Locale.US);
         gateDb = (int) clamp(gate, -80, -20);
         master = clamp(vol, 0, 1.0);
@@ -119,6 +129,14 @@ public final class NativeAudioEngine {
     }
     void setWarp(boolean b) { warp = b; }
     void setHallEnabled(boolean enabled) { hallEnabled = enabled; }
+    void setHoldEnabled(boolean enabled) { holdEnabled = enabled; emit("hold", enabled ? "DELAY HOLD ON • feedback loop frozen" : "DELAY HOLD OFF"); }
+    synchronized void setAdvancedFx(boolean dual, int secondMs, double secondLevel, boolean pingPong, double comp, int[] eq, double rvMix, double rvSize, double modulation, double micBoost, double outputBoost) {
+        dualDelayEnabled = dual; secondDelayMs = (int)clamp(secondMs, 40, 3200);
+        secondDelayLevel = clamp(secondLevel, 0, 1); pingPongEnabled = pingPong;
+        compressorAmount = clamp(comp, 0, 1); reverbMix=clamp(rvMix,0,.7); reverbSize=clamp(rvSize,0,1);
+        modulationAmount=clamp(modulation,0,1); micBoostDb=clamp(micBoost,0,24); outputBoostDb=clamp(outputBoost,0,12);
+        if (eq != null && eq.length == 5) for (int i=0;i<5;i++) eqDb[i]=(int)clamp(eq[i],-12,12);
+    }
     void setFastLiveMode(boolean enabled) { fastLiveMode = enabled; }
     // Direct PCM soundcheck bypasses app DSP; Android/Bluetooth transport delay still exists.
     void setBluetoothDryTest(boolean enabled) { bluetoothDryTest = enabled; }
@@ -448,7 +466,7 @@ public final class NativeAudioEngine {
             // This lets a user rehearse/record with the phone mic and no PA
             // output without accidentally feeding the phone loudspeaker.
             if (doMonitor) {
-            int trackMin = AudioTrack.getMinBufferSize(sampleRate, mehfilMode ? AudioFormat.CHANNEL_OUT_STEREO : AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
+            int trackMin = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
             if (trackMin <= 0) trackMin = 8192;
             // BT A2DP may internally buffer hundreds of milliseconds; this minimizes app-side buffering.
             // Two minimum buffers for Bluetooth to avoid non-blocking starvation.
@@ -466,7 +484,7 @@ public final class NativeAudioEngine {
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                     .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                         .setSampleRate(sampleRate)
-                        .setChannelMask(mehfilMode ? AudioFormat.CHANNEL_OUT_STEREO : AudioFormat.CHANNEL_OUT_MONO).build())
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build())
                     .setTransferMode(AudioTrack.MODE_STREAM)
                     .setBufferSizeInBytes(trackBytes);
                 if (lowLatencyPath && attempt == 0)
@@ -591,7 +609,7 @@ public final class NativeAudioEngine {
         }
     }
     private void initDSP() {
-        delayLine = new float[sampleRate * 3]; writeIndex = 0;
+        delayLine = new float[sampleRate * 4]; writeIndex = 0;
         reverse = new float[sampleRate]; reverseIndex = 0; reverseFilled = false;
         loop = new float[sampleRate * 40]; loopLength = 0; loopPos = 0; loopState = 0;
         hallA = new float[(int)(sampleRate * .087)];
@@ -599,8 +617,13 @@ public final class NativeAudioEngine {
         hallC = new float[(int)(sampleRate * .191)];
         hallPosA = hallPosB = hallPosC = 0;
         lowpass = inputPrev = highpass = envelope = noiseTone = 0;
+        eqLow=eqLowMid=eqMid=eqHighMid=eqHigh=compEnvelope=0;
         expanderGain = 1f;
         phase = 0; glitchClock = 0;
+    }
+    private float onePole(float state, float sample, double cutoff) {
+        float a=(float)Math.exp(-2.0*Math.PI*cutoff/sampleRate);
+        return a*state+(1-a)*sample;
     }
     private float readDelay(double timeMs) {
         int offset = (int) clamp(timeMs * sampleRate / 1000, 1, delayLine.length - 2);
@@ -609,6 +632,7 @@ public final class NativeAudioEngine {
         return delayLine[idx];
     }
     private float process(float sample) {
+        sample *= (float)Math.pow(10.0, micBoostDb / 20.0);
         // Vocal-only noise processing. Channel 2 instruments are never passed to process().
         // First remove mic handling rumble (~75 Hz), then use a gentle, attack/release
         // downward expander so consonants and sustained Naat notes aren't hard-chopped.
@@ -638,9 +662,34 @@ public final class NativeAudioEngine {
             noiseTone = highpass;
         }
         float clean = vocal * expanderGain;
-        float send = clean * (float)level;
+        // Five-band vocal EQ: low-shelf and broad peaking bands built from stable one-pole splits.
+        eqLow = onePole(eqLow, clean, 80); eqLowMid = onePole(eqLowMid, clean, 250);
+        eqMid = onePole(eqMid, clean, 1000); eqHighMid = onePole(eqHighMid, clean, 4000);
+        eqHigh = onePole(eqHigh, clean, 10000);
+        float[] bands = {eqLow, eqLowMid-eqLow, eqMid-eqLowMid, eqHighMid-eqMid, clean-eqHighMid};
+        double eqSample=clean;
+        for(int b=0;b<5;b++) eqSample += bands[b]*(Math.pow(10,eqDb[b]/20.0)-1.0);
+        clean=(float)Math.tanh(eqSample);
+        // Soft vocal compressor; amount 0 is transparent, 1 is stronger leveling.
+        compEnvelope += (Math.abs(clean)>compEnvelope?.012f:.00035f)*(Math.abs(clean)-compEnvelope);
+        float compThreshold=.24f;
+        if(compressorAmount>0 && compEnvelope>compThreshold){
+            float over=compEnvelope/compThreshold;
+            float gain=(float)Math.pow(over,-compressorAmount*.62);
+            clean*=gain;
+        }
+        float send = holdEnabled ? 0f : clean * (float)level;
         String m = mode;
         float delayed = readDelay(delayMs);
+        if(dualDelayEnabled){
+            float second=readDelay(secondDelayMs)*(float)secondDelayLevel;
+            if(pingPongEnabled){
+                // Mono-safe ping-pong pattern: alternate the secondary tap emphasis.
+                double beat=(phase*sampleRate/Math.max(1,delayMs))%2.0;
+                second*=beat<1.0?1.0f:.42f;
+            }
+            delayed=(float)(delayed*.72+second);
+        }
         float processed = delayed;
         float looped = 0;
         if ("LOOP".equals(m)) {
@@ -663,7 +712,7 @@ public final class NativeAudioEngine {
         } else if ("TAPE".equals(m)) {
             processed = readDelay(delayMs + 5 * Math.sin(phase * 2 * Math.PI));
         } else if ("MOD".equals(m)) {
-            processed = readDelay(delayMs + 8 * Math.sin(phase * 2 * Math.PI * 4));
+            processed = readDelay(delayMs + (20.0 * modulationAmount) * Math.sin(phase * 2 * Math.PI * 4));
         } else if ("GLT".equals(m)) {
             glitchClock += 1.0 / sampleRate;
             if (glitchClock > .12) { glitchClock = 0; glitchMs = 10 + Math.random() * 70; }
@@ -684,15 +733,15 @@ public final class NativeAudioEngine {
         }
         if ("+RV".equals(m)) {
             float a = hallA[hallPosA], b = hallB[hallPosB], c = hallC[hallPosC];
-            hallA[hallPosA] = .52f * a + processed * .23f;
-            hallB[hallPosB] = .53f * b + processed * .22f;
-            hallC[hallPosC] = .57f * c + processed * .19f;
+            hallA[hallPosA] = (float)(.50 + reverbSize*.10) * a + processed * .23f;
+            hallB[hallPosB] = (float)(.51 + reverbSize*.10) * b + processed * .22f;
+            hallC[hallPosC] = (float)(.53 + reverbSize*.10) * c + processed * .19f;
             hallPosA = (hallPosA + 1) % hallA.length;
             hallPosB = (hallPosB + 1) % hallB.length;
             hallPosC = (hallPosC + 1) % hallC.length;
-            processed = processed * .7f + (a + b + c) * .3f;
+            processed = processed * (1-(float)reverbMix) + (a + b + c) * (float)reverbMix;
         }
-        double fb = warp && "WARP".equals(m) ? .94 : feedback;
+        double fb = holdEnabled ? .9998 : (warp && "WARP".equals(m) ? .94 : feedback);
         delayLine[writeIndex++] = (float) Math.tanh(send + processed * fb);
         if (writeIndex == delayLine.length) writeIndex = 0;
         phase += 1.0 / sampleRate * ("TAPE".equals(m) ? .5 : 1);
@@ -705,15 +754,21 @@ public final class NativeAudioEngine {
         // +RV already has its own hall algorithm, so don't apply it twice.
         if (hallEnabled && !bypass && !"+RV".equals(m)) {
             float a = hallA[hallPosA], b = hallB[hallPosB], c = hallC[hallPosC];
-            hallA[hallPosA] = .55f * a + (float)combined * .16f;
-            hallB[hallPosB] = .56f * b + (float)combined * .14f;
-            hallC[hallPosC] = .58f * c + (float)combined * .12f;
+            hallA[hallPosA] = (float)(.50 + reverbSize*.10) * a + (float)combined * .16f;
+            hallB[hallPosB] = (float)(.51 + reverbSize*.10) * b + (float)combined * .14f;
+            hallC[hallPosC] = (float)(.53 + reverbSize*.10) * c + (float)combined * .12f;
             hallPosA = (hallPosA + 1) % hallA.length;
             hallPosB = (hallPosB + 1) % hallB.length;
             hallPosC = (hallPosC + 1) % hallC.length;
-            combined = combined * .82 + (a + b + c) * .18;
+            combined = combined * (1-(float)reverbMix) + (a + b + c) * (float)reverbMix;
         }
-        return (float) Math.tanh(combined * 1.3);
+        float finalOutput = (float)Math.tanh(combined * 1.3);
+        if (bypass) { lastDryComponent = finalOutput; lastWetComponent = 0f; }
+        else {
+            lastDryComponent = (float)Math.tanh(clean * .78 * 1.3);
+            lastWetComponent = finalOutput - lastDryComponent;
+        }
+        return finalOutput;
     }
     private void processStream() {
         // Apply actual Android audio scheduling priority to the processing thread.
@@ -723,7 +778,7 @@ public final class NativeAudioEngine {
         // 256 mono samples = ~5.3 ms at 48 kHz. Use small blocks for monitored USB/wired
         // live audio as well as Fast Live Bluetooth; 1024 for non-live/legacy paths.
         final int chunkSamples = monitor ? 256 : 1024;
-        short[] pcmIn = new short[chunkSamples], pcmOut = new short[chunkSamples];
+        short[] pcmIn = new short[chunkSamples], pcmOut = new short[chunkSamples * 2];
         ByteBuffer chunk = ByteBuffer.allocate(chunkSamples * 2).order(ByteOrder.LITTLE_ENDIAN);
         int tick = 0;
         long liveDiagFrames = 0;
@@ -779,7 +834,7 @@ public final class NativeAudioEngine {
                         float dryInstrument = instrument * (float)instrumentVolume;
                         float combined = (float)Math.tanh((affectedVocal + dryInstrument) * .85);
                         short wave = (short)(clamp(combined, -1, 1) * 32767);
-                        short speakers = (short)(clamp(combined * master, -1, 1) * 32767);
+                        short speakers = (short)(clamp(combined * master * Math.pow(10.0, outputBoostDb / 20.0), -1, 1) * 32767);
                         pcmOut[i] = speakers; pcmOut[i + 1] = speakers;
                         chunk.putShort(wave); chunk.putShort(wave);
                         vocalPeak = Math.max(vocalPeak, Math.abs(vocal));
@@ -792,10 +847,23 @@ public final class NativeAudioEngine {
                         // Do not claim this makes Bluetooth A2DP instantaneous.
                         float affected = ((bluetoothPlayback && bluetoothDryTest) ||
                                 (!bluetoothPlayback && wiredDryTest && monitor))
-                            ? original * (stageVocalOnly ? (float)vocalVolume : 1f)
+                            ? original * (float)Math.pow(10.0, micBoostDb / 20.0) * (stageVocalOnly ? (float)vocalVolume : 1f)
                             : process(original) * (stageVocalOnly ? (float)vocalVolume : 1f);
                         short processed = (short)(clamp(affected, -1, 1) * 32767);
-                        pcmOut[i] = (short)(clamp(affected * master, -1, 1) * 32767);
+                        float outputGain = (float)Math.pow(10.0, outputBoostDb / 20.0);
+                        float left = affected * (float)master * outputGain, right = left;
+                        boolean dryRoute = (bluetoothPlayback && bluetoothDryTest) ||
+                            (!bluetoothPlayback && wiredDryTest && monitor);
+                        if (pingPongEnabled && !bypass && !dryRoute) {
+                            float stageScale = stageVocalOnly ? (float)vocalVolume : 1f;
+                            float dry = lastDryComponent * (float)master * outputGain * stageScale;
+                            float wet = lastWetComponent * (float)master * outputGain * stageScale;
+                            double tapPhase = (phase * 1000.0 / Math.max(1, delayMs)) % 2.0;
+                            left = dry * .70710678f + (tapPhase < 1.0 ? wet : 0f);
+                            right = dry * .70710678f + (tapPhase >= 1.0 ? wet : 0f);
+                        }
+                        pcmOut[i * 2] = (short)(clamp(left, -1, 1) * 32767);
+                        pcmOut[i * 2 + 1] = (short)(clamp(right, -1, 1) * 32767);
                         chunk.putShort(recordRaw ? pcmIn[i] : processed);
                         vocalPeak = Math.max(vocalPeak, Math.abs(original));
                     }
@@ -804,15 +872,16 @@ public final class NativeAudioEngine {
                     // Non-blocking BT prioritizes fresh live audio over ever-growing
                     // software backlogs. Short writes are counted (not silently hidden)
                     // and measured against the device's playback queue.
+                    int outputSamples = mehfil ? valid : valid * 2;
                     int written = bluetoothPlayback
-                        ? output.write(pcmOut, 0, valid, AudioTrack.WRITE_NON_BLOCKING)
-                        : output.write(pcmOut, 0, valid, AudioTrack.WRITE_BLOCKING);
+                        ? output.write(pcmOut, 0, outputSamples, AudioTrack.WRITE_NON_BLOCKING)
+                        : output.write(pcmOut, 0, outputSamples, AudioTrack.WRITE_BLOCKING);
                     if (written < 0) {
                         emit("error", "Audio output write failed (" + written + "). Reconnect the speaker and restart Live.");
                         break;
                     }
-                    if (written > 0) monitorFramesWritten += written / (mehfil ? 2 : 1);
-                    if (bluetoothPlayback && written < valid) outputDrops++;
+                    if (written > 0) monitorFramesWritten += written / 2;
+                    if (bluetoothPlayback && written < outputSamples) outputDrops++;
                     // Output routing changes are handled via AudioRouting listener,
                     // never by Binder calls on this audio processing thread.
                 }
@@ -859,6 +928,7 @@ public final class NativeAudioEngine {
     }
     synchronized void stop() {
         running.set(false);
+        holdEnabled = false;
         if (input != null) { try { input.stop(); } catch (Exception ignored) {} }
         if (worker != null && worker != Thread.currentThread()) {
             try { worker.join(1500); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
